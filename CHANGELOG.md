@@ -4,6 +4,7 @@
 
 ### Added
  - Added `unused-variable` linter check
+ - Added `--format gitlab` option to `gdlint` for emitting GitLab Code Quality reports
 
 ### Changed
  - Dropped support for Python versions older than 3.11
