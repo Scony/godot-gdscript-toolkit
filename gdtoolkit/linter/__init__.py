@@ -1,4 +1,5 @@
 import re
+from bisect import bisect_left
 from collections import defaultdict
 from types import MappingProxyType
 from typing import List, Dict, Set
@@ -172,15 +173,13 @@ def _fetch_problem_inactivity_ranges(gdscript_code: str) -> Dict[str, List[Range
     last_line_no = len(lines)
 
     problem_range_begins = _fetch_problem_disabling_lines(lines)
-    for problem, range_begins in problem_range_begins.items():
-        for range_begin in range_begins:
-            problem_inactivity_ranges[problem].append(Range(range_begin, last_line_no))
-
     problem_range_ends = _fetch_problem_enabling_lines(lines)
-    for problem, range_ends in problem_range_ends.items():
-        for range_end in range_ends:
-            for a_range in problem_inactivity_ranges[problem]:
-                a_range.end = min(a_range.end, range_end)
+    for problem, range_begins in problem_range_begins.items():
+        range_ends = problem_range_ends.get(problem, [])
+        for range_begin in range_begins:
+            index = bisect_left(range_ends, range_begin)
+            range_end = range_ends[index] if index < len(range_ends) else last_line_no
+            problem_inactivity_ranges[problem].append(Range(range_begin, range_end))
 
     return problem_inactivity_ranges
 

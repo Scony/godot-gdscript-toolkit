@@ -64,6 +64,13 @@ func f18(): pass
 func f19(): pass
 func f20(): pass
 """,
+"""# gdlint: enable=function-name
+# gdlint: disable=function-name
+func FirstName(): pass
+# gdlint: enable=function-name
+# gdlint: disable=function-name
+func SecondName(): pass
+""",
 ])
 def test_linting_ok_when_problem_disabled(code):
     simple_ok_check(code)
@@ -77,6 +84,10 @@ func some_Button_pressed():
 # gdlint: enable=function-name
 func some_Button_pressed():
     pass
+# gdlint: disable=function-name
+func AnotherName():
+    pass
+# gdlint: enable=function-name
 """,
 ])
 def test_linting_nok_when_problem_enabled_again(code):
