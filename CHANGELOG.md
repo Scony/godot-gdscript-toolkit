@@ -6,6 +6,7 @@
  - Dropped support for Python versions older than 3.11
  - Dropped the unneeded `setuptools` runtime dependency
  - Moved packaging metadata to `pyproject.toml`
+ - Fixed formatter crash on bare `return` in lambdas
 
 ## [4.5.0] 2025-10-09
 
