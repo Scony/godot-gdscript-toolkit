@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-`gdtoolkit`: Python tools for GDScript (Godot 4). It ships five console scripts (see `setup.py`): `gdparse` (parser), `gdlint` (linter), `gdformat` (formatter), `gd2py` (GDScript→Python-ish conversion) and `gdradon` (cyclomatic complexity, built on `radon`). The `master` branch targets Godot 4. Godot 3 support lives in the 3.x releases.
+`gdtoolkit`: Python tools for GDScript (Godot 4). It ships five console scripts (see `pyproject.toml`): `gdparse` (parser), `gdlint` (linter), `gdformat` (formatter), `gd2py` (GDScript→Python-ish conversion) and `gdradon` (cyclomatic complexity, built on `radon`). The `master` branch targets Godot 4. Godot 3 support lives in the 3.x releases.
 
 ## Commands
 
@@ -50,4 +50,4 @@ Code style: black (use the version pinned in `tox.ini`, since other versions for
 ## Conventions
 
 - Commit messages are short and imperative, and reference the issue: `Fix ..., fixes #NNN`.
-- User-visible changes go in `CHANGELOG.md`. Version bumps ("Advance version for 'master'") edit `version` in `setup.py`.
+- User-visible changes go in `CHANGELOG.md`. Version bumps ("Advance version for 'master'") edit `version` in `pyproject.toml`.
