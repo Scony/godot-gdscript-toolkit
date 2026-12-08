@@ -1,5 +1,10 @@
 # Changelog
 
+## [master]
+
+### Changed
+ - Dropped support for Python versions older than 3.10
+
 ## [4.5.0] 2025-10-09
 
 ### Added

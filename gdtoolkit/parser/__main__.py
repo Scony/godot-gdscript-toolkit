@@ -14,7 +14,7 @@ Options:
 """
 
 import sys
-from typing import Dict
+from typing import Dict, Optional
 from importlib.metadata import version as pkg_version
 
 import lark
@@ -60,7 +60,9 @@ def _parse_file(file_path: str, arguments: Dict) -> bool:
     return False
 
 
-def _parse_file_content(content: str, arguments: Dict, file_path: str = None) -> bool:
+def _parse_file_content(
+    content: str, arguments: Dict, file_path: Optional[str] = None
+) -> bool:
     actual_file_path = "STDIN" if file_path is None else file_path
     try:
         tree = parser.parse(content)  # TODO: handle exceptions
