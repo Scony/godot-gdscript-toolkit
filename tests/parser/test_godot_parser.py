@@ -6,7 +6,6 @@ import pytest
 
 from ..common import GODOT_SERVER, write_project_settings, write_file
 
-
 OK_DATA_DIR = "../valid-gd-scripts"
 NOK_DATA_DIR = "../invalid-gd-scripts"
 BUGS_DATA_DIR = "../potential-godot-bugs"

@@ -3,7 +3,6 @@ from typing import Set
 
 from .common import format_and_compare
 
-
 DATA_DIR = "./input-output-pairs"
 EXCEPTIONS = set(
     [

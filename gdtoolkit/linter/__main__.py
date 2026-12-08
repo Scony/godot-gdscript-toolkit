@@ -14,6 +14,7 @@ Options:
   -h --help                  Show this screen.
   --version                  Show version.
 """
+
 import sys
 import os
 import logging
@@ -33,7 +34,6 @@ from gdtoolkit.common.exceptions import (
     lark_unexpected_input_to_str,
 )
 from gdtoolkit.common.utils import find_gd_files_from_paths
-
 
 Path = str
 

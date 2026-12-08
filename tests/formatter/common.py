@@ -2,7 +2,6 @@ import difflib
 
 from gdtoolkit.formatter import format_code, check_formatting_safety
 
-
 MAX_LINE_LENGTH = 100
 
 

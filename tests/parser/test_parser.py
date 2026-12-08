@@ -3,7 +3,6 @@ import os
 import pytest
 from gdtoolkit.parser import parser
 
-
 OK_DATA_DIRS = [
     "../valid-gd-scripts",
     "../formatter/input-output-pairs",

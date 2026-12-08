@@ -6,7 +6,6 @@ import pytest
 
 from ..common import GODOT_SERVER, write_project_settings, write_file
 
-
 DATA_DIR = "./input-output-pairs"
 EXCEPTIONS = set(
     [

@@ -2,7 +2,6 @@ import os
 
 from gdtoolkit.formatter import format_code, check_formatting_safety
 
-
 DATA_DIR = "./big-input-files"
 MAX_LINE_LENGTH = 100
 

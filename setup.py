@@ -1,6 +1,5 @@
 from setuptools import setup
 
-
 setup(
     name="gdtoolkit",
     version="4.5.1",

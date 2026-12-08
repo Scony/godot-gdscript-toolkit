@@ -1,6 +1,5 @@
 from types import MappingProxyType
 
-
 TAB_INDENT_SIZE = 4
 INLINE_COMMENT_OFFSET = 2
 

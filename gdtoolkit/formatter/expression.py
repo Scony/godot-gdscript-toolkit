@@ -800,7 +800,7 @@ def _format_lambda_to_multiple_lines(
     block_module = import_module("gdtoolkit.formatter.block")
     function_statement_module = import_module("gdtoolkit.formatter.function_statement")
     child_context = context.create_child_context(expression_context.prefix_line)
-    (block_lines, _) = block_module.format_block(
+    block_lines, _ = block_module.format_block(
         a_lambda.children[1:],
         function_statement_module.format_func_statement,
         child_context,
