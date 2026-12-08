@@ -16,12 +16,14 @@ runs:
     - id: create-requirements-if-not-exists
       run: |
         if [ ! -f requirements.txt ]; then
-          echo "gdtoolkit==${{inputs.version}}" > requirements.txt
+          echo "gdtoolkit==${GDTOOLKIT_VERSION}" > requirements.txt
         fi
       shell: bash
+      env:
+        GDTOOLKIT_VERSION: ${{ inputs.version }}
 
     - id: install-python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: "3.x"
         cache: "pip"
@@ -31,5 +33,7 @@ runs:
       shell: bash
 
     - id: install-gdtoolkit
-      run: pip install gdtoolkit==${{inputs.version}}
+      run: pip install "gdtoolkit==${GDTOOLKIT_VERSION}"
       shell: bash
+      env:
+        GDTOOLKIT_VERSION: ${{ inputs.version }}
