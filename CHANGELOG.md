@@ -29,7 +29,7 @@
 
 ### Changed
  - Fixed false-positive `expression-not-assigned` linter check on lambdas
- - Fixed erroneous DedentError raised in case of inline lambas
+ - Fixed erroneous DedentError raised in case of inline lambdas
 
 ## [4.3.2] 2024-10-20
 
@@ -87,7 +87,7 @@
 
 ### Changed
  - Fixed `max-public-methods` linter check disabling (#222)
- - Default regex for names of constants now allows underscore as a prefix to denote private contants (#223)
+ - Default regex for names of constants now allows underscore as a prefix to denote private constants (#223)
  - Fixed parsing of files without newline at the end of file ending with comment (#237)
  - Fixed linter support for docstrings (#233)
  - Fixed linter support for trailing comma in function's args list (#206)
@@ -141,7 +141,7 @@
  - Added `gdradon` code metrics tool
 
 ### Changed
- - Workarounded a lark error impacting pretty print in frontends
+ - Worked around a lark error impacting pretty print in frontends
  - Fixed lack of trailing comma handler in some corner cases
  - Fixed lack of support for plus prefixed expressions
  - Fixed lack of support for `Vector2/3()` in `match` patterns
@@ -160,7 +160,7 @@
 ### Changed
  - Fixed exception handling in `gdparse`, `gdlint`, and `gdformat`
  - Fixed adding newlines around non-standard functions like `static func`, `master func` etc.
- - Fixed if-stmt-related corner case where formatting shred a colon
+ - Fixed if-stmt-related corner case where formatting dropped a colon
  - Changed formatter to keep going despite failures
 
 ## [3.3.0] 2021-08-31
@@ -169,7 +169,7 @@
  - Added support for `pass` statement on `class` level
  - Added a possibility to disable linter checks in range from e.g. `# gdlint: disable=function-name` to `# gdlint: enable=function-name`
  - Added support for `puppet var`
- - Added string formatting according to `GDScript style guide` (`'x'` -> `"x"`, `'"'` -> `'"'`. `"'"` -> `"'"`, `'"\''` -> `"\"'"`)
+ - Added string formatting according to `GDScript style guide` (`'x'` -> `"x"`, `'"'` -> `'"'`, `"'"` -> `"'"`, `'"\''` -> `"\"'"`)
  - Added linter option `tab-characters` that allows treating tabs as multiple characters while calculating line length
 
 ### Changed
@@ -181,14 +181,14 @@
 ## [3.2.8] 2020-09-15
 
 ### Added
- - Added support for legacy (godot `3.1`) parenthesesless `assert` (e.g. `assert 1 == 1`)
+ - Added support for legacy (godot `3.1`) parentheses-less `assert` (e.g. `assert 1 == 1`)
  - Added support for recursive file finding in `gdlint` (e.g. `gdlint dir1/ dir2/`)
- - Added pre-commit hooks which can consumed by `pre-commit` project
- - Added a possibility to ignore linter checks inplace (e.g. `# gdlint: ignore=function-name` inline or in the line before)
+ - Added pre-commit hooks which can be consumed by `pre-commit` project
+ - Added a possibility to ignore linter checks in place (e.g. `# gdlint: ignore=function-name` inline or in the line before)
  - Added support for underscored numeric literals such as `1_000_000`, `1_000.000`, and `0xff_99_00`
 
 ### Changed
- - Introduced WA for Godot's `preload` bug
+ - Introduced a workaround for Godot's `preload` bug
  - Improved formatter to remove trailing whitespaces also from comments
  - Added missing `class_name (...) extends (...)` statement support in grammar and formatter
  - Fixed false positive `TreeInvariantViolation` for `neg_expr`
@@ -222,7 +222,7 @@
 ### Changed
  - Fixed parent block comments in if-elif-else
  - Fixed parentheses handling in formatter
- - Improved fromatter's dedent lookup
+ - Improved formatter's dedent lookup
  - Fixed 'extends' bug in grammar
  - Fixed grammar - types allow dots now
 

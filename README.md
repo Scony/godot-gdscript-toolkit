@@ -2,7 +2,7 @@
 [![](https://github.com/Scony/godot-gdscript-toolkit/workflows/Tests/badge.svg)](https://github.com/Scony/godot-gdscript-toolkit/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
-[![Buy me a coffe](https://img.shields.io/badge/Buy%20me%20a%20coffe-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/pawel_lampe)
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/pawel_lampe)
 
 This project provides a set of tools for daily work with `GDScript`. At the moment it provides:
 
@@ -43,7 +43,7 @@ pipx install git+https://github.com/Scony/godot-gdscript-toolkit.git
 
 ## Linting with gdlint [(more)](https://github.com/Scony/godot-gdscript-toolkit/wiki/3.-Linter)
 
-To run a linter you need to execute `gdlint` command like:
+To run a linter you need to execute the `gdlint` command like:
 
 ```
 $ gdlint misc/MarkovianPCG.gd
@@ -121,13 +121,13 @@ start
 
 ## Calculating cyclomatic complexity with gdradon
 
-To run cyclomatic complexity calculator you need to execute the `gdradon` command like:
+To run the cyclomatic complexity calculator you need to execute the `gdradon` command like:
 
 ```
 gdradon cc tests/formatter/input-output-pairs/simple-function-statements.in.gd tests/gd2py/input-output-pairs/
 ```
 
-The command outputs calculated metrics just like [Radon cc command](https://radon.readthedocs.io/en/latest/commandline.html#the-cc-command) does for Python code:
+The command outputs calculated metrics just like the [Radon cc command](https://radon.readthedocs.io/en/latest/commandline.html#the-cc-command) does for Python code:
 ```
 tests/formatter/input-output-pairs/simple-function-statements.in.gd
     C 1:0 X - A (2)
@@ -142,7 +142,7 @@ tests/gd2py/input-output-pairs/func-level-statements.in.gd
 
 ## Using gdtoolkit's GitHub action
 
-In order to setup a simple action with gdtoolkit's static checks, the base action from this repo can be used:
+In order to set up a simple action with gdtoolkit's static checks, the base action from this repo can be used:
 
 ```
 name: Static checks
@@ -166,9 +166,9 @@ jobs:
 
 See the discussion in https://github.com/Scony/godot-gdscript-toolkit/issues/239 for more details.
 
-## Using gdtookit in pre-commit
+## Using gdtoolkit in pre-commit
 
-To add gdtookit as a pre-commit hook check the latest GitHub version (eg `4.2.2`) and add the followingto your `pre-commit-config.yaml` with the latest version.
+To add gdtoolkit as a pre-commit hook, check the latest GitHub version (e.g. `4.2.2`) and add the following to your `.pre-commit-config.yaml`:
 
 ```Yaml
 repos:
@@ -196,4 +196,4 @@ repos:
 
 ## Development [(more)](https://github.com/Scony/godot-gdscript-toolkit/wiki/5.-Development)
 
-Everyone is free to fix bugs or introduce new features. For that, however, please refer to existing issue or create one before starting implementation.
+Everyone is free to fix bugs or introduce new features. For that, however, please refer to an existing issue or create one before starting implementation.
