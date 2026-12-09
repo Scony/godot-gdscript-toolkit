@@ -290,20 +290,21 @@ func foo():
     var y : int
 """,
 """
+func foo():
+    var _x_y = 1
+""",
+"""
 func foo() -> void:
     var y: float = get("bar")
 """,
 ])
 def test_function_variable_name_ok(code):
-    simple_ok_check(code)
+    simple_ok_check(code, disable=['unused-variable'])
 
 
 @pytest.mark.parametrize('code', [
 """func foo():
     var xxx_
-""",
-"""func foo():
-    var _x_y = 1
 """,
 """func foo():
     var X : int = 1
@@ -313,7 +314,7 @@ def test_function_variable_name_ok(code):
 """,
 ])
 def test_function_variable_name_nok(code):
-    simple_nok_check(code, 'function-variable-name')
+    simple_nok_check(code, 'function-variable-name', disable=['unused-variable'])
 
 
 @pytest.mark.parametrize('code', [
@@ -323,7 +324,7 @@ func foo():
 """,
 ])
 def test_function_preload_variable_name_ok(code):
-    simple_ok_check(code)
+    simple_ok_check(code, disable=['unused-variable'])
 
 
 @pytest.mark.parametrize('code', [
@@ -332,7 +333,7 @@ def test_function_preload_variable_name_ok(code):
 """,
 ])
 def test_function_preload_variable_name_nok(code):
-    simple_nok_check(code, 'function-preload-variable-name')
+    simple_nok_check(code, 'function-preload-variable-name', disable=['unused-variable'])
 
 
 @pytest.mark.parametrize('code', [

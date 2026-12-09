@@ -34,7 +34,7 @@ DEFAULT_CONFIG = MappingProxyType(
         "signal-name": SNAKE_CASE,
         "class-variable-name": PRIVATE_SNAKE_CASE,
         "class-load-variable-name": r"({}|{})".format(PASCAL_CASE, PRIVATE_SNAKE_CASE),
-        "function-variable-name": SNAKE_CASE,
+        "function-variable-name": PRIVATE_SNAKE_CASE,
         "function-preload-variable-name": PASCAL_CASE,
         "function-argument-name": PRIVATE_SNAKE_CASE,
         "loop-variable-name": PRIVATE_SNAKE_CASE,
@@ -47,6 +47,7 @@ DEFAULT_CONFIG = MappingProxyType(
         "expression-not-assigned": None,
         "unnecessary-pass": None,
         "unused-argument": None,
+        "unused-variable": None,
         "comparison-with-itself": None,
         # not-in-loop (break/continue) # check in godot
         # duplicate-argument-name # check in godot
@@ -98,7 +99,6 @@ DEFAULT_CONFIG = MappingProxyType(
         # inconsistent-return-statements
         # redefined-argument-from-local
         # chained-comparison
-        # unused-variable
         # pointless-statement
         # magic values
         # misc-redundant-expression

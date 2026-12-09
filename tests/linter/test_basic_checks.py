@@ -98,6 +98,7 @@ var A = load('a')
 func foo():
     var X = load('c')
     var Y = preload('d')
+    print(X, Y)
 """,
 ])
 def test_duplicated_load_ok(code):
@@ -110,12 +111,14 @@ const B = preload('b')
 var A = load('a')
 func foo():
     var X = load('a')
+    print(X)
 """,
 """
 const B = preload('b')
 var A = load('a')
 func foo():
     var X = preload('a')
+    print(X)
 """,
 ])
 def test_duplicated_load_nok(code):
@@ -144,6 +147,118 @@ func foo(x):
 ])
 def test_unused_argument_nok(code):
     simple_nok_check(code, 'unused-argument')
+
+
+@pytest.mark.parametrize('code', [
+"""
+func foo():
+    var x = 1
+    print(x)
+""",
+"""
+func foo():
+    var x
+    x = 1
+""",
+"""
+func foo():
+    var x: int = 1
+    return x
+""",
+"""
+func foo():
+    var x := 1
+    var f = func(): return x
+    return f
+""",
+"""
+func foo():
+    var f = func():
+        var y = 1
+        return y
+    return f
+""",
+"""
+var x:
+    get:
+        var y = 1
+        return y
+""",
+"""
+func foo():
+    if true:
+        var x = 1
+    var x = 2
+    print(x)
+""",
+])
+def test_unused_variable_ok(code):
+    simple_ok_check(code)
+
+
+def test_unused_variable_with_underscore_ok():
+    code = """
+func foo():
+    var _x = 1
+"""
+    simple_ok_check(code)
+
+
+@pytest.mark.parametrize('code,line', [
+("""
+func foo():
+    var x
+""", 3),
+("""
+func foo():
+    var x = 1
+""", 3),
+("""
+func foo():
+    var x: int = 1
+""", 3),
+("""
+func foo():
+    var x := 1
+""", 3),
+("""
+func foo():
+    var x: int
+""", 3),
+("""
+static func foo():
+    var x = 1
+""", 3),
+("""
+func foo():
+    if true:
+        var x = 1
+    return 0
+""", 4),
+("""
+func foo():
+    var f = func():
+        var y = 1
+    return f
+""", 4),
+("""
+var f = func():
+    var y = 1
+""", 3),
+("""
+var x:
+    get:
+        var y = 1
+        return 0
+""", 4),
+("""
+var x:
+    set(value):
+        var y = value
+""", 4),
+])
+def test_unused_variable_nok(code, line):
+    simple_nok_check(code, 'unused-variable', line=line)
 
 
 @pytest.mark.parametrize('code', [

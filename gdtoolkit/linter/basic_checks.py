@@ -29,6 +29,10 @@ def lint(parse_tree: Tree, config: MappingProxyType) -> List[Problem]:
             _unused_argument_check,
         ),
         (
+            "unused-variable",
+            _unused_variable_check,
+        ),
+        (
             "comparison-with-itself",
             _comparison_with_itself_check,
         ),
@@ -160,6 +164,65 @@ def _unused_argument_check(parse_tree: Tree) -> List[Problem]:
                         )
                     )
     return problems
+
+
+def _unused_variable_check(parse_tree: Tree) -> List[Problem]:
+    problems = []
+    for scope in parse_tree.iter_subtrees():
+        if scope.data not in _VARIABLE_SCOPES:
+            continue
+        variable_tokens = [
+            find_name_token_among_children(func_var_stmt.children[0])
+            for func_var_stmt in _find_func_var_stmts_in_scope(scope)
+        ]
+        name_occurances = {}  # type: Dict[str, int]
+        for node in scope.iter_subtrees():
+            for child in node.children:
+                if isinstance(child, Token) and child.type == "NAME":
+                    name_occurances[child.value] = (
+                        name_occurances.get(child.value, 0) + 1
+                    )
+        variable_definitions = {}  # type: Dict[str, int]
+        for token in variable_tokens:
+            variable_definitions[token.value] = (  # type: ignore
+                variable_definitions.get(token.value, 0) + 1  # type: ignore
+            )
+        for token in variable_tokens:
+            name = token.value  # type: ignore
+            if name.startswith("_"):
+                continue
+            if variable_definitions[name] == name_occurances[name]:
+                problems.append(
+                    Problem(
+                        name="unused-variable",
+                        description="unused variable '{}'".format(name),
+                        line=get_line(token),  # type: ignore
+                        column=get_column(token),  # type: ignore
+                    )
+                )
+    return problems
+
+
+_VARIABLE_SCOPES = [
+    "func_def",
+    "lambda",
+    "property_custom_setter",
+    "property_custom_getter",
+]
+
+
+def _find_func_var_stmts_in_scope(scope: Tree) -> List[Tree]:
+    # Variables declared in nested scopes (e.g. lambdas) are not included.
+    func_var_stmts = []
+    to_visit = list(scope.children)
+    while len(to_visit) > 0:
+        node = to_visit.pop()
+        if not isinstance(node, Tree) or node.data in _VARIABLE_SCOPES:
+            continue
+        if node.data == "func_var_stmt":
+            func_var_stmts.append(node)
+        to_visit += node.children
+    return func_var_stmts
 
 
 def _comparison_with_itself_check(parse_tree: Tree) -> List[Problem]:

@@ -24,7 +24,7 @@ def test_max_file_lines_nok():
 func foo():
 	if true:
 		if true:
-			var x = 1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1
+			var _x = 1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1
 """,
 ])
 def test_max_line_length_ok(code):
@@ -46,7 +46,7 @@ def test_max_line_length_nok(code):
 func foo():
 	if true:
 		if true:
-			var x = 1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1
+			var _x = 1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1
 """,
 ])
 def test_max_line_length_w_tabs_as_8_nok(code):
@@ -62,7 +62,7 @@ def test_max_line_length_w_tabs_as_8_nok(code):
 @pytest.mark.parametrize('code', [
 """
 func foo():
-    var x
+    var _x
 
 
 """,

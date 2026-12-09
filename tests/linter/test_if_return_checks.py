@@ -113,7 +113,7 @@ func foo():
     if true:
         return 'foo'
     elif true:
-        var a = 'bar'
+        var _a = 'bar'
     else:
         return 'foo'
 """
@@ -130,9 +130,9 @@ func foo():
     elif true:
         return 'bar'
     elif true:
-        var a = 'foo'
+        var _a = 'foo'
     elif true:
-        var a = 'bar'
+        var _a = 'bar'
     else:
         return 'foo'
 """
@@ -164,8 +164,8 @@ func foo():
     if true:
         return 'foo'
     else:
-        var x := 1
-    var x := 2
+        var _x := 1
+    var _x := 2
 """
 ])
 def test_var_avoids_error_ok(code):
@@ -196,7 +196,7 @@ func foo():
             1:
                 return 'foo'
             _:
-                var a = 'bar'
+                var _a = 'bar'
     else:
         return 'foo'
 """
@@ -207,7 +207,7 @@ func foo():
             1:
                 return 'foo'
             2:
-                var a = 'bar'
+                var _a = 'bar'
             _:
                 return 'foo'
     else:
