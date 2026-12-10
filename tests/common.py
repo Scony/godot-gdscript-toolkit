@@ -1,6 +1,6 @@
 import os
 
-GODOT_SERVER = "godot4.5"
+GODOT_SERVER = "godot4.7"
 
 
 def write_file(a_dir, file_name, code):
