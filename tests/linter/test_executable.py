@@ -1,4 +1,5 @@
 import json
+import pathlib
 import subprocess
 
 from ..common import write_file
@@ -83,7 +84,7 @@ def test_gitlab_format_invalid_file(tmp_path):
     assert len(report) == 1
     entry = report[0]
     assert entry["check_name"] == "class-variable-name"
-    assert entry["location"]["path"] == dummy_file
+    assert entry["location"]["path"] == pathlib.PurePath(dummy_file).as_posix()
     assert entry["location"]["lines"]["begin"] == 1
     assert entry["severity"] == "major"
     assert isinstance(entry["fingerprint"], str) and entry["fingerprint"]
