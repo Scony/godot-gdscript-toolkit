@@ -37,8 +37,11 @@ class Statement:
             pass  # TODO: implement
         if self.kind == "property_body_def":
             raise NotImplementedError
-        if self.kind in ["func_def", "static_func_def"]:
+        if self.kind == "func_def":
             self.sub_statements = [Statement(n) for n in self.lark_node.children[1:]]
+        elif self.kind == "static_func_def":
+            func_def = self.lark_node.children[0]
+            self.sub_statements = [Statement(n) for n in func_def.children[1:]]
         elif self.kind == "abstract_func_def":
             # Abstract functions don't have a body, so no sub-statements
             pass
@@ -94,6 +97,8 @@ class Function(Statement):
         self._load_data_from_func_def(func_def)
 
     def _load_data_from_func_def(self, func_def: Tree) -> None:
+        if func_def.data == "static_func_def":
+            func_def = func_def.children[0]
         func_header = func_def.children[0]
         name_token = find_name_token_among_children(func_header)
         self.name = name_token.value  # type: ignore
@@ -145,11 +150,7 @@ class Class:
                 self.sub_classes.append(sub_class)
                 self.all_sub_classes += [sub_class] + sub_class.all_sub_classes
                 self.all_functions += sub_class.all_functions
-            if stmt.data == "func_def":
-                function = Function(stmt)
-                self.functions.append(function)
-                self.all_functions.append(function)
-            if stmt.data == "abstract_func_def":
+            if stmt.data in ("func_def", "static_func_def", "abstract_func_def"):
                 function = Function(stmt)
                 self.functions.append(function)
                 self.all_functions.append(function)

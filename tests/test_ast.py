@@ -57,3 +57,52 @@ def test_all_sub_statements_of_function():
     assert function.all_sub_statements[13].kind == 'func_var_stmt'
     assert function.all_sub_statements[14].kind == 'match_stmt'
     assert function.all_sub_statements[15].kind == 'pass_stmt'
+
+
+def test_static_func_in_ast():
+    code = """@warning_ignore("unused_parameter")
+static func alpha(a: int, b = 1, ...rest) -> int:
+    if a > 0:
+        return a
+    return b
+
+
+static func inline_fn(): return 1
+
+
+class Inner:
+    static func beta(x):
+        return x
+"""
+    parse_tree = parser.parse(code, gather_metadata=True)
+    ast = AbstractSyntaxTree(parse_tree)
+    assert [f.name for f in ast.root_class.functions] == ["alpha", "inline_fn"]
+    assert [f.name for f in ast.all_functions] == ["alpha", "inline_fn", "beta"]
+
+    static_func = ast.root_class.functions[0]
+    assert static_func.kind == "static_func_def"
+    assert [p.name for p in static_func.parameters] == ["a", "b", "rest"]
+    assert [p.variadic for p in static_func.parameters] == [False, False, True]
+    assert static_func.lark_node.meta.line == 2
+    assert static_func.lark_node.meta.column == 1
+    assert [s.kind for s in static_func.sub_statements] == ["if_stmt", "return_stmt"]
+    assert [s.kind for s in static_func.all_sub_statements] == [
+        "if_stmt",
+        "return_stmt",
+        "return_stmt",
+    ]
+    assert [s.kind for s in ast.root_class.statements[0].sub_statements] == [
+        "if_stmt",
+        "return_stmt",
+    ]
+
+    inline_static_func = ast.root_class.functions[1]
+    assert inline_static_func.kind == "static_func_def"
+    assert [s.kind for s in inline_static_func.all_sub_statements] == ["return_stmt"]
+
+    inner = ast.root_class.sub_classes[0]
+    assert [f.name for f in inner.functions] == ["beta"]
+    inner_static_func = inner.functions[0]
+    assert inner_static_func.kind == "static_func_def"
+    assert [p.name for p in inner_static_func.parameters] == ["x"]
+    assert [s.kind for s in inner_static_func.all_sub_statements] == ["return_stmt"]
