@@ -11,7 +11,7 @@ Usage:
 Options:
   -d --dump-default-config   Dump default config to 'gdlintrc' file
   -v --verbose               Show extra prints
-  --format=<format>          Output format: 'text' (default) or 'gitlab'.
+  --format=<format>          Output format: text or gitlab [default: text].
   -h --help                  Show this screen.
   --version                  Show version.
 """
@@ -21,7 +21,7 @@ import os
 import json
 import logging
 import pathlib
-from typing import Dict, List, Optional
+from typing import List, Optional
 from types import MappingProxyType
 from importlib.metadata import version as pkg_version
 
@@ -31,10 +31,7 @@ from docopt import docopt
 
 from gdtoolkit.linter import lint_code, DEFAULT_CONFIG
 from gdtoolkit.linter.problem import Problem
-from gdtoolkit.linter.problem_printer import (
-    print_problem,
-    generate_gitlab_codeclimate_report,
-)
+from gdtoolkit.linter.problem_printer import print_problem, problems_to_gitlab_issues
 from gdtoolkit.common.exceptions import (
     lark_unexpected_token_to_str,
     lark_unexpected_input_to_str,
@@ -54,12 +51,12 @@ def main():
     )
 
     if arguments["--verbose"]:
-        logging.basicConfig(stream=sys.stdout, level=logging.INFO)
+        logging.basicConfig(stream=sys.stderr, level=logging.INFO)
 
     if arguments["--dump-default-config"]:
         _dump_default_config()
 
-    output_format = arguments["--format"] or "text"
+    output_format = arguments["--format"]
     if output_format not in OUTPUT_FORMATS:
         print(
             "Unsupported format '{}'. Supported formats: {}.".format(
@@ -78,45 +75,34 @@ def main():
         arguments["<path>"], excluded_directories=set(config["excluded_directories"])
     )
 
-    problems_per_file: Dict[str, List[Problem]] = {}
-    error_count = 0
+    problems_total = 0
+    gitlab_issues: List[dict] = []
     for file_path in files:
         problems = _lint_file(file_path, config)
         if problems is None:
-            error_count += 1
+            problems_total += 1
+            continue
+        problems_total += len(problems)
+        if output_format == "gitlab":
+            gitlab_issues += problems_to_gitlab_issues(problems, file_path)
         else:
-            problems_per_file[file_path] = problems
-
-    _report_problems_and_exit(problems_per_file, error_count, output_format)
-
-
-def _report_problems_and_exit(
-    problems_per_file: Dict[str, List[Problem]],
-    error_count: int,
-    output_format: str,
-) -> None:
-    if output_format == "gitlab":
-        report = generate_gitlab_codeclimate_report(problems_per_file)
-        print(json.dumps(report, indent=2))
-    else:
-        for file_path, problems in problems_per_file.items():
-            for problem in problems:
+            for problem in problems:  # TODO: friendly frontend like in halint
                 print_problem(problem, file_path)
 
-    problems_total = sum(len(p) for p in problems_per_file.values()) + error_count
+    if output_format == "gitlab":
+        print(json.dumps(gitlab_issues, indent=2))
+        sys.exit(1 if problems_total > 0 else 0)
 
     if problems_total > 0:
-        if output_format != "gitlab":
-            print(
-                "Failure: {} problem{} found".format(
-                    problems_total, "" if problems_total == 1 else "s"
-                ),
-                file=sys.stderr,
-            )
+        print(
+            "Failure: {} problem{} found".format(
+                problems_total, "" if problems_total == 1 else "s"
+            ),
+            file=sys.stderr,
+        )
         sys.exit(1)
 
-    if output_format != "gitlab":
-        print("Success: no problems found")
+    print("Success: no problems found")
 
 
 def _dump_default_config() -> None:
@@ -169,11 +155,8 @@ def _update_config_with_missing_entries_inplace(config: dict) -> None:
             config[key] = DEFAULT_CONFIG[key]
 
 
-def _lint_file(
-    file_path: str, config: MappingProxyType
-) -> Optional[List[Problem]]:  # TODO: friendly frontend like in halint
-    # Returns the list of found problems, or 'None' when the file could not be
-    # opened or parsed - in which case the reason is already reported to stderr.
+def _lint_file(file_path: str, config: MappingProxyType) -> Optional[List[Problem]]:
+    # Returns 'None' if the file cannot be opened or parsed (reported to stderr).
     try:
         with open(file_path, "r", encoding="utf-8") as handle:
             content = handle.read()

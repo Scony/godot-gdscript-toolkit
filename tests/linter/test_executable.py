@@ -114,3 +114,40 @@ def test_unsupported_format(tmp_path):
     assert outcome.returncode == 2
     assert len(outcome.stdout.decode().splitlines()) == 0
     assert "Unsupported format" in outcome.stderr.decode()
+
+
+def test_gitlab_format_with_verbose_outputs_valid_json(tmp_path):
+    dummy_file = write_file(tmp_path, "script.gd", "pass")
+    outcome = subprocess.run(
+        ["gdlint", "-v", "--format", "gitlab", dummy_file],
+        check=False,
+        capture_output=True,
+    )
+    assert outcome.returncode == 0
+    assert json.loads(outcome.stdout.decode()) == []
+
+
+def test_gitlab_format_path_is_normalized(tmp_path):
+    write_file(tmp_path, "script.gd", "var Xx = 1")
+    outcome = subprocess.run(
+        ["gdlint", "--format", "gitlab", "."],
+        cwd=tmp_path,
+        check=False,
+        capture_output=True,
+    )
+    assert outcome.returncode == 1
+    report = json.loads(outcome.stdout.decode())
+    assert [entry["location"]["path"] for entry in report] == ["script.gd"]
+
+
+def test_gitlab_format_fingerprints_survive_line_shifts(tmp_path):
+    def lint(code):
+        dummy_file = write_file(tmp_path, "script.gd", code)
+        outcome = subprocess.run(
+            ["gdlint", "--format", "gitlab", dummy_file],
+            check=False,
+            capture_output=True,
+        )
+        return [entry["fingerprint"] for entry in json.loads(outcome.stdout.decode())]
+
+    assert lint("var Xx = 1\nvar Xx = 2") == lint("\n\nvar Xx = 1\nvar Xx = 2")
