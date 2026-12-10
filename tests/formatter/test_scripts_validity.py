@@ -21,6 +21,7 @@ EXCEPTIONS = set(
         "type_cast_corner_case_expressions.out.gd",
         "bug_380_comments_duplicated_w_custom_indent.in.gd",
         "bug_380_comments_duplicated_w_custom_indent.out.gd",
+        "comments_w_mixed_indentation.in.gd",
     ]
 )
 

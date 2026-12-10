@@ -1,13 +1,13 @@
 func f():
-	if x:
-		a()
+	if true:
+		print("a")
 	# c
-	d()
+	print("d")
 
 
 func g():
-	if x:
-		a()
+	if true:
+		print("a")
 		# c
-		b()
-	d()
+		print("b")
+	print("d")
