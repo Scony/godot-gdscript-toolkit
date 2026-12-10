@@ -11,6 +11,7 @@
  - Moved packaging metadata to `pyproject.toml`
  - Fixed formatter crash on bare `return` in lambdas
  - Allowed leading underscore in function variable names (`function-variable-name` linter check)
+ - Fixed race condition when creating the parser cache directory concurrently
 
 ## [4.5.0] 2025-10-09
 
