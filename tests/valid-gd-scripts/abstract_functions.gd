@@ -25,6 +25,8 @@ func bag();
 
 @abstract func chained_a(); @abstract func chained_b() -> void;
 
+@abstract func chained_c(); var chained_var = 1
+
 @abstract class Inner:
 	@abstract func inner_fn();
 	@abstract func inner_typed() -> int;
