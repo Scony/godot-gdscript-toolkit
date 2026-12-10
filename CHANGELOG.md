@@ -16,6 +16,7 @@
  - Fixed parsing of `@abstract` functions ending with a semicolon
  - Fixed formatter duplicating comments when using custom indentation (#380)
  - Fixed formatter duplicating comments into split dictionary values (#417, #432)
+ - Fixed formatter allowing annotated lines one character over the line length limit (#419)
 
 ## [4.5.0] 2025-10-09
 

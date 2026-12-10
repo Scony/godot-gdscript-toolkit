@@ -147,8 +147,9 @@ def prepend_annotations_to_formatted_line(
     annotations_string = " ".join(
         [format_annotation_to_string(annotation) for annotation in context.annotations]
     )
+    # The +1 accounts for the space between the annotations and the line.
     single_line_length = (
-        context.indent + len(annotations_string) + len(whitelineless_line)
+        context.indent + len(annotations_string) + 1 + len(whitelineless_line)
     )
     # Check if this is an abstract function or class_name annotation
     is_abstract_func = (
