@@ -1,10 +1,9 @@
-import re
 from types import MappingProxyType
 from typing import List, Callable
 
 from lark import Tree
 
-from ..common.utils import get_line
+from ..common.utils import get_line, get_column
 from .types import Outcome, FormattedLines
 from .context import Context
 from .constants import (
@@ -90,7 +89,7 @@ def format_block(
 
     # Handle end of block
     dedent_line_number = _find_dedent_line_number(
-        previously_processed_line_number, context
+        previously_processed_line_number, statements, context
     )
     formatted_lines += _remove_empty_strings_from_end(
         reconstruct_blank_lines_in_range(
@@ -119,36 +118,18 @@ def reconstruct_blank_lines_in_range(
     return list(zip([None for _ in range(begin + 1, end)], reconstructed_lines))
 
 
-# TODO: indent detection & refactoring
 def _find_dedent_line_number(
-    previously_processed_line_number: int, context: Context
+    previously_processed_line_number: int, statements: List[Tree], context: Context
 ) -> int:
     if (
         previously_processed_line_number == len(context.gdscript_code_lines) - 1
         or context.indent == 0
     ):
         return len(context.gdscript_code_lines)
+    block_indent = _get_block_source_indent(statements, context)
     line_no = previously_processed_line_number + 1
     for line in context.gdscript_code_lines[previously_processed_line_number + 1 :]:
-        if (
-            line.startswith(" ")
-            and re.search(r"^ {0,%d}[^ ]+" % (context.indent - 1), line) is not None
-        ):
-            break
-        if (
-            line.startswith("\t")
-            and re.search(
-                r"^\t{0,%d}[^\t]+" % ((context.indent / TAB_INDENT_SIZE) - 1), line
-            )
-            is not None
-        ):
-            break
-        if (
-            context.indent > 0
-            and len(line) > 0
-            and not line.startswith(" ")
-            and not line.startswith("\t")
-        ):
+        if line.strip() != "" and _get_source_indent(line) < block_indent:
             break
         line_no += 1
     for line in context.gdscript_code_lines[line_no - 1 :: -1]:
@@ -157,6 +138,26 @@ def _find_dedent_line_number(
         else:
             break
     return line_no
+
+
+def _get_block_source_indent(statements: List[Tree], context: Context) -> int:
+    # The indentation is taken from the source code because it may differ from
+    # the one used for output (e.g. when formatting a file indented with spaces
+    # using a different number of spaces or tabs).
+    first_statement_line = context.gdscript_code_lines[get_line(statements[0])]
+    first_statement_indent = _get_source_indent(first_statement_line)
+    if first_statement_line[: get_column(statements[0]) - 1].strip() == "":
+        return first_statement_indent
+    # The block starts in the middle of a line (e.g. "if x: pass" or an inline
+    # lambda) so any subsequent line indented no deeper than that line ends it.
+    return first_statement_indent + 1
+
+
+def _get_source_indent(line: str) -> int:
+    # Tabs are expanded so that lines indented differently (e.g. comments
+    # indented with spaces in a file indented with tabs) can be compared.
+    whitespace_prefix = line[: len(line) - len(line.lstrip())]
+    return len(whitespace_prefix.expandtabs(TAB_INDENT_SIZE))
 
 
 def _add_extra_blanks_due_to_previous_statement(

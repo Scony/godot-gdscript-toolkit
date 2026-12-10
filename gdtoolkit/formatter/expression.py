@@ -252,7 +252,10 @@ def _format_kv_pair_to_multiple_lines(
         expression.children[0], key_expression_context, context
     )
     value_expression_context = ExpressionContext(
-        "", -1, expression_context.suffix_string, expression_context.suffix_line
+        "",
+        get_line(expression.children[1]),
+        expression_context.suffix_string,
+        expression_context.suffix_line,
     )
     value_lines = _format_standalone_expression(
         expression.children[1], value_expression_context, context

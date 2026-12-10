@@ -19,6 +19,8 @@ EXCEPTIONS = set(
         "long_inline_lambdas.out.gd",
         "type_cast_corner_case_expressions.in.gd",
         "type_cast_corner_case_expressions.out.gd",
+        "bug_380_comments_duplicated_w_custom_indent.in.gd",
+        "bug_380_comments_duplicated_w_custom_indent.out.gd",
     ]
 )
 
