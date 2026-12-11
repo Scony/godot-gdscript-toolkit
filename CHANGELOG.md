@@ -17,7 +17,7 @@
  - Fixed formatter duplicating comments when using custom indentation (#380)
  - Fixed formatter duplicating comments into split dictionary values (#417, #432)
  - Fixed formatter allowing annotated lines one character over the line length limit (#419)
- - Fixed AST construction missing `static func` definitions and their sub-statements (`function-arguments-number`, `max-returns`, and `max-public-methods` linter checks) (#425)
+ - Fixed linter ignoring `static func` in `function-arguments-number`, `max-returns` and `max-public-methods` checks (#425)
 
 ## [4.5.0] 2025-10-09
 
