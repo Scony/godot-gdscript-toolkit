@@ -201,3 +201,19 @@ def test_formatting_with_line_length_passed_as_argument(tmp_path):
         capture_output=True,
     )
     assert outcome.returncode == 1
+
+
+def test_formatting_preserves_lf_line_endings(tmp_path):
+    dummy_file = tmp_path / "script.gd"
+    dummy_file.write_bytes(b"pass;pass\n")
+    outcome = subprocess.run(["gdformat", dummy_file], check=False, capture_output=True)
+    assert outcome.returncode == 0, outcome.stderr.decode()
+    assert dummy_file.read_bytes() == b"pass\npass\n"
+
+
+def test_formatting_preserves_crlf_line_endings(tmp_path):
+    dummy_file = tmp_path / "script.gd"
+    dummy_file.write_bytes(b"pass;pass\r\n")
+    outcome = subprocess.run(["gdformat", dummy_file], check=False, capture_output=True)
+    assert outcome.returncode == 0, outcome.stderr.decode()
+    assert dummy_file.read_bytes() == b"pass\r\npass\r\n"

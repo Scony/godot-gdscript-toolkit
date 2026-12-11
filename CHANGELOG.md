@@ -18,6 +18,7 @@
  - Fixed formatter duplicating comments into split dictionary values (#417, #432)
  - Fixed formatter allowing annotated lines one character over the line length limit (#419)
  - Fixed linter ignoring `static func` in `function-arguments-number`, `max-returns` and `max-public-methods` checks (#425)
+ - Fixed `gdformat` converting LF line endings to CRLF on Windows (#414)
 
 ## [4.5.0] 2025-10-09
 

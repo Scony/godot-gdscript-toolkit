@@ -238,19 +238,16 @@ def _format_files(
     failed_files = set()
     for file_path in files:
         try:
-            with open(file_path, "r+", encoding="utf-8") as handle:
-                code = handle.read()
-                success, actually_formatted, formatted_code = _format_code(
-                    code, line_length, spaces_for_indent, file_path, safety_checks
-                )
-                if success and actually_formatted:
-                    print(f"reformatted {file_path}")
-                    formatted_files.add(file_path)
-                    handle.seek(0)
-                    handle.truncate(0)
-                    handle.write(formatted_code)
-                elif not success:
-                    failed_files.add(file_path)
+            code, newline = _read_file_with_newline(file_path)
+            success, actually_formatted, formatted_code = _format_code(
+                code, line_length, spaces_for_indent, file_path, safety_checks
+            )
+            if success and actually_formatted:
+                print(f"reformatted {file_path}")
+                formatted_files.add(file_path)
+                _write_file(file_path, formatted_code, newline)
+            elif not success:
+                failed_files.add(file_path)
         except OSError as exceptions:
             print(
                 f"Cannot open file {file_path!r}: {exceptions.strerror}",
@@ -268,6 +265,20 @@ def _format_files(
         )
     )
     sys.exit(0 if len(failed_files) == 0 else 1)
+
+
+def _read_file_with_newline(file_path: str) -> Tuple[str, str]:
+    with open(file_path, "r", encoding="utf-8") as handle:
+        code = handle.read()
+        # Keep CRLF only if the file used it exclusively, otherwise use LF,
+        # so that the platform default (CRLF on Windows) is never forced.
+        newline = "\r\n" if handle.newlines == "\r\n" else "\n"
+    return code, newline
+
+
+def _write_file(file_path: str, code: str, newline: str) -> None:
+    with open(file_path, "w", encoding="utf-8", newline=newline) as handle:
+        handle.write(code)
 
 
 def _format_code(
