@@ -1,5 +1,5 @@
 import re
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 from lark import Tree
 
@@ -69,7 +69,42 @@ def format_code(
     formatted_lines = _add_standalone_comments(
         formatted_lines, context.standalone_comments, context.indent_regex
     )
-    return "\n".join([line for _, line in formatted_lines])
+    lines = _restore_unformatted_regions(
+        [line for _, line in formatted_lines], gdscript_code_lines
+    )
+    return "\n".join(lines)
+
+
+def _restore_unformatted_regions(
+    formatted_lines: List[str], gdscript_code_lines: List[str]
+) -> List[str]:
+    """Replaces formatted lines between '# gdformat: off' and '# gdformat: on'
+    comments with the original ones. The markers are matched by their order."""
+    original_regions = _find_unformatted_regions(gdscript_code_lines)
+    formatted_regions = _find_unformatted_regions(formatted_lines[:-1])
+    lines = formatted_lines[:]
+    for (original_begin, original_end), (formatted_begin, formatted_end) in reversed(
+        list(zip(original_regions, formatted_regions))
+    ):
+        lines[formatted_begin:formatted_end] = gdscript_code_lines[
+            original_begin:original_end
+        ]
+    return lines
+
+
+def _find_unformatted_regions(lines: List[str]) -> List[Tuple[int, int]]:
+    regions = []
+    region_begin = None
+    for i, line in enumerate(lines):
+        match = re.match(r"^#\s*gdformat\s*:\s*(off|on)$", line.strip())
+        if match is not None and match.group(1) == "off" and region_begin is None:
+            region_begin = i + 1
+        elif match is not None and match.group(1) == "on" and region_begin is not None:
+            regions.append((region_begin, i))
+            region_begin = None
+    if region_begin is not None:
+        regions.append((region_begin, len(lines)))
+    return regions
 
 
 def _add_inline_comments(

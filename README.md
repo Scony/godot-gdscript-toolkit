@@ -81,6 +81,9 @@ class X:
 			print('foo')
 func bar():
 	print('bar')
+	# gdformat: off
+	var  m=[1,0,  0,1]
+	# gdformat: on
 ```
 
 when you execute `gdformat test.gd` command, the `test.gd` file will be reformatted as follows:
@@ -101,6 +104,9 @@ class X:
 
 func bar():
 	print('bar')
+	# gdformat: off
+	var  m=[1,0,  0,1]
+	# gdformat: on
 ```
 
 ## Parsing with gdparse [(more)](https://github.com/Scony/godot-gdscript-toolkit/wiki/2.-Parser)
