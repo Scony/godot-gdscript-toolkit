@@ -20,6 +20,7 @@
  - Fixed formatter allowing annotated lines one character over the line length limit (#419)
  - Fixed linter ignoring `static func` in `function-arguments-number`, `max-returns` and `max-public-methods` checks (#425)
  - Fixed `gdformat` converting LF line endings to CRLF on Windows (#414)
+ - Fixed `gdradon cc` reporting line numbers of the intermediate Python code instead of GDScript source positions (#421)
 
 ## [4.5.0] 2025-10-09
 
