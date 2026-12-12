@@ -20,9 +20,24 @@ def find_gd_files_from_paths(
                 files += [
                     os.path.join(dirpath, f) for f in filenames if f.endswith(".gd")
                 ]
-        else:
+        elif not _is_in_excluded_directory(path, excluded_directories):
             files.append(path)
     return files
+
+
+def _is_in_excluded_directory(
+    file_path: Path, excluded_directories: FrozenSet[Path]
+) -> bool:
+    # Paths inside the current directory are checked relative to it, so that
+    # the directories above it do not count.
+    try:
+        relative_path = os.path.relpath(os.path.abspath(file_path))
+        if not relative_path.startswith(os.pardir + os.sep):
+            file_path = relative_path
+    except ValueError:  # Path on another drive (Windows).
+        pass
+    directory = os.path.dirname(os.path.normpath(file_path))
+    return any(d in excluded_directories for d in directory.split(os.sep))
 
 
 def find_name_token_among_children(tree: Tree) -> Optional[Token]:

@@ -10,6 +10,7 @@
 ### Changed
  - Dropped support for Python versions older than 3.11
  - Dropped the unneeded `setuptools` runtime dependency
+ - `excluded_directories` now also applies to files passed directly to `gdlint` and `gdformat` (#395)
  - Moved packaging metadata to `pyproject.toml`
  - Fixed formatter crash on bare `return` in lambdas
  - Allowed leading underscore in function variable names (`function-variable-name` linter check)
