@@ -119,6 +119,12 @@ func foo():
 	  a
     	b\'\'\')
 """,
+"""
+func foo():
+	print("
+	  a
+    	b")
+""",
 ])
 def test_mixed_tabs_and_spaces_ok(code):
     simple_ok_check(code)

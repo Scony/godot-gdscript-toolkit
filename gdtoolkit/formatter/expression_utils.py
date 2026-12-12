@@ -87,8 +87,7 @@ def is_any_parentheses(expression: Node) -> bool:
 def _is_multiline_string(expression: Node) -> bool:
     return (
         isinstance(expression, Tree)
-        and expression.data == "string"
-        and expression.children[0].type == "LONG_STRING"
+        and expression.data in ["string", "rstring"]
         and len(expression.children[0].value.splitlines()) > 1
     )
 

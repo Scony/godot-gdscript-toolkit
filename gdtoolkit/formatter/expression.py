@@ -171,6 +171,7 @@ def _format_foldable_to_multiple_lines(
         "par_expr": _format_parentheses_to_multiple_lines,
         "array": _format_array_to_multiple_lines,
         "string": _format_string_to_multiple_lines,
+        "rstring": _format_string_to_multiple_lines,
         "dict": _format_dict_to_multiple_lines,
         "c_dict_element": _format_kv_pair_to_multiple_lines,
         "eq_dict_element": _format_kv_pair_to_multiple_lines,

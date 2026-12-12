@@ -100,7 +100,8 @@ def _trailing_ws_check(code: str) -> List[Problem]:
 def _gather_lines_inside_multiline_strings(parse_tree: Tree) -> Set[int]:
     lines = set()  # type: Set[int]
     for token in parse_tree.scan_values(
-        lambda v: getattr(v, "type", None) in ["LONG_STRING", "LONG_RSTRING"]
+        lambda v: getattr(v, "type", None)
+        in ["LONG_STRING", "LONG_RSTRING", "REGULAR_STRING", "REGULAR_RSTRING"]
     ):
         # Leading whitespace of every line but the first one belongs to the string.
         lines.update(range(token.line + 1, token.end_line + 1))

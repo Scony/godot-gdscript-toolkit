@@ -15,6 +15,7 @@
  - Allowed leading underscore in function variable names (`function-variable-name` linter check)
  - Fixed race condition when creating the parser cache directory concurrently
  - Fixed parsing of `@abstract` functions ending with a semicolon
+ - Fixed parsing of single- and double-quoted strings spanning multiple lines (#365)
  - Fixed formatter duplicating comments when using custom indentation (#380)
  - Fixed formatter duplicating comments into split dictionary values (#417, #432)
  - Fixed formatter allowing annotated lines one character over the line length limit (#419)
