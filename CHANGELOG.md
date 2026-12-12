@@ -26,6 +26,7 @@
  - Fixed `gdradon cc` reporting line numbers of the intermediate Python code instead of GDScript source positions (#421)
  - Fixed formatter moving or duplicating standalone comments placed before closing brackets and in multiline lambda headers (#143)
  - Fixed `mixed-tabs-and-spaces` linter check reporting lines inside multiline strings (#276)
+ - Fixed `# gdlint: disable=` having no effect after the first `# gdlint: enable=` of the same check (#416)
 
 ## [4.5.0] 2025-10-09
 

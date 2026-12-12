@@ -81,3 +81,33 @@ func some_Button_pressed():
 ])
 def test_linting_nok_when_problem_enabled_again(code):
     simple_nok_check(code, check_name='function-name', line=6)
+
+
+@pytest.mark.parametrize('code,line', [
+("""
+# gdlint: disable=function-name
+func some_Button_pressed():
+    pass
+# gdlint: enable=function-name
+# gdlint: disable=function-name
+func some_Button_pressed():
+    pass
+# gdlint: enable=function-name
+func some_Button_pressed():
+    pass
+""", 10),
+("""
+# gdlint: disable=function-name
+func some_Button_pressed():
+    pass
+# gdlint: enable=function-name
+func some_Button_pressed():
+    pass
+# gdlint: disable=function-name
+func some_Button_pressed():
+    pass
+# gdlint: enable=function-name
+""", 6),
+])
+def test_linting_nok_when_problem_disabled_more_than_once(code, line):
+    simple_nok_check(code, check_name='function-name', line=line)

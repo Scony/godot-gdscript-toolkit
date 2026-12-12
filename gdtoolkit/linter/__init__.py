@@ -178,9 +178,12 @@ def _fetch_problem_inactivity_ranges(gdscript_code: str) -> Dict[str, List[Range
 
     problem_range_ends = _fetch_problem_enabling_lines(lines)
     for problem, range_ends in problem_range_ends.items():
-        for range_end in range_ends:
-            for a_range in problem_inactivity_ranges[problem]:
-                a_range.end = min(a_range.end, range_end)
+        for a_range in problem_inactivity_ranges[problem]:
+            # Each range is closed by the first enabling line that follows it.
+            a_range.end = min(
+                (range_end for range_end in range_ends if range_end >= a_range.begin),
+                default=a_range.end,
+            )
 
     return problem_inactivity_ranges
 
