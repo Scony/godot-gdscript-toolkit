@@ -107,6 +107,18 @@ func foo():
 func foo():
 	pass
 """,
+"""
+var test := \"\"\"
+	Hello World
+	  this is a message
+	\"\"\"
+""",
+"""
+func foo():
+	print(r\'\'\'
+	  a
+    	b\'\'\')
+""",
 ])
 def test_mixed_tabs_and_spaces_ok(code):
     simple_ok_check(code)

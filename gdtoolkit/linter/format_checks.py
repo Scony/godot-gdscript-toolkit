@@ -1,12 +1,16 @@
 import re
 from functools import partial
 from types import MappingProxyType
-from typing import Callable, List, Tuple
+from typing import Callable, List, Set, Tuple
+
+from lark import Tree
 
 from .problem import Problem
 
 
-def lint(gdscript_code: str, config: MappingProxyType) -> List[Problem]:
+def lint(
+    gdscript_code: str, parse_tree: Tree, config: MappingProxyType
+) -> List[Problem]:
     disable = config["disable"]
     checks_to_run_w_code = [
         (
@@ -27,7 +31,10 @@ def lint(gdscript_code: str, config: MappingProxyType) -> List[Problem]:
         ),
         (
             "mixed-tabs-and-spaces",
-            _mixed_tabs_and_spaces_check,
+            partial(
+                _mixed_tabs_and_spaces_check,
+                _gather_lines_inside_multiline_strings(parse_tree),
+            ),
         ),
     ]  # type: List[Tuple[str, Callable]]
     problem_clusters = (
@@ -90,10 +97,24 @@ def _trailing_ws_check(code: str) -> List[Problem]:
     return problems
 
 
-def _mixed_tabs_and_spaces_check(code: str) -> List[Problem]:
+def _gather_lines_inside_multiline_strings(parse_tree: Tree) -> Set[int]:
+    lines = set()  # type: Set[int]
+    for token in parse_tree.scan_values(
+        lambda v: getattr(v, "type", None) in ["LONG_STRING", "LONG_RSTRING"]
+    ):
+        # Leading whitespace of every line but the first one belongs to the string.
+        lines.update(range(token.line + 1, token.end_line + 1))
+    return lines
+
+
+def _mixed_tabs_and_spaces_check(
+    lines_inside_multiline_strings: Set[int], code: str
+) -> List[Problem]:
     problems = []
     lines = code.splitlines()
     for line_number, line in enumerate(lines):
+        if line_number + 1 in lines_inside_multiline_strings:
+            continue
         if re.search("^(\t+ +| +\t+)", line) is not None:
             problems.append(
                 Problem(

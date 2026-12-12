@@ -116,7 +116,7 @@ def lint_code(
 ) -> List[Problem]:
     parse_tree = parser.parse(gdscript_code, gather_metadata=True)
     problems = design_checks.lint(parse_tree, config)
-    problems += format_checks.lint(gdscript_code, config)
+    problems += format_checks.lint(gdscript_code, parse_tree, config)
     problems += name_checks.lint(parse_tree, config)
     problems += class_checks.lint(parse_tree, config)
     problems += basic_checks.lint(parse_tree, config)

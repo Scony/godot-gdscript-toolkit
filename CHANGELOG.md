@@ -22,6 +22,7 @@
  - Fixed `gdformat` converting LF line endings to CRLF on Windows (#414)
  - Fixed `gdradon cc` reporting line numbers of the intermediate Python code instead of GDScript source positions (#421)
  - Fixed formatter moving or duplicating standalone comments placed before closing brackets and in multiline lambda headers (#143)
+ - Fixed `mixed-tabs-and-spaces` linter check reporting lines inside multiline strings (#276)
 
 ## [4.5.0] 2025-10-09
 
