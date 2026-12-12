@@ -15,7 +15,7 @@ func foo():
 	var b = 0b001101
 	var c = -0b001101
 	var v = +1
-	var n = x
+	var n = +x
 	var d = ^"../Some/Stuff"
 	var e = &"xxx"
 	var xa = $%UniqueNodeName

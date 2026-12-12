@@ -59,7 +59,7 @@ def expression_to_str(expression: Node) -> str:
         "asless_arith_expr": _operator_chain_based_expression_to_str,
         "mdr_expr": _operator_chain_based_expression_to_str,
         "asless_mdr_expr": _operator_chain_based_expression_to_str,
-        "asless_actual_neg_expr": lambda e: f"-{expression_to_str(e.children[1])}",
+        "asless_actual_neg_expr": lambda e: f"{e.children[0]}{expression_to_str(e.children[1])}",
         "asless_actual_bitw_not": lambda e: f"~{expression_to_str(e.children[1])}",
         "pow_expr": _operator_chain_based_expression_to_str,
         "asless_pow_expr": _operator_chain_based_expression_to_str,

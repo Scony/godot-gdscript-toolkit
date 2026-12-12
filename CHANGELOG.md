@@ -16,6 +16,7 @@
  - Fixed race condition when creating the parser cache directory concurrently
  - Fixed parsing of `@abstract` functions ending with a semicolon
  - Fixed parsing of single- and double-quoted strings spanning multiple lines (#365)
+ - Fixed parsing of unary plus before calls and other complex expressions, and formatter dropping unary plus (#354)
  - Fixed formatter duplicating comments when using custom indentation (#380)
  - Fixed formatter duplicating comments into split dictionary values (#417, #432)
  - Fixed formatter allowing annotated lines one character over the line length limit (#419)

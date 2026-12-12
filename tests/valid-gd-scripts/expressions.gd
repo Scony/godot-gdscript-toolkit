@@ -42,6 +42,12 @@ func foo():
 	6 % 3
 	-8
 	~8
+	+bar()
+	- +bar()
+	(
+		+ bar()
+		- bar()
+	)
 	5 ** 5
 	x is int
 	x is not int

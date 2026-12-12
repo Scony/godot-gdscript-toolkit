@@ -218,7 +218,7 @@ not_in_op: "not" "in"
 !?asless_mdr_expr: asless_neg_expr (("*" | "/" | "%") asless_neg_expr)*
 ?neg_expr: bitw_not
          | asless_actual_neg_expr
-!?asless_actual_neg_expr: "-" asless_neg_expr
+!?asless_actual_neg_expr: ("-" | "+") asless_neg_expr
 ?asless_neg_expr: asless_bitw_not
                 | asless_actual_neg_expr
 ?bitw_not: pow_expr
@@ -242,8 +242,7 @@ _call_arglist: "(" [type_cast ("," type_cast)* [trailing_comma]] ")"
 getattr: call_expr _attr+
 !_attr: ("." (NAME | GET | SET))
 ?subscr_expr: call_expr "[" type_cast "]"
-            | _plus_atom
-_plus_atom: ["+"] atom
+            | atom
 ?atom: "(" type_cast ")" -> par_expr
      | array
      | dict
