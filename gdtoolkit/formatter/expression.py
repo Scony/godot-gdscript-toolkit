@@ -15,6 +15,7 @@ from .expression_utils import (
     expression_contains_lambda,
     is_any_comma,
     is_trailing_comma,
+    has_standalone_comments as _has_standalone_comments,
 )
 from .expression_to_str import expression_to_str
 from .constants import TAB_INDENT_SIZE
@@ -42,8 +43,30 @@ def format_concrete_expression(
 def _format_standalone_expression(
     expression: Node, expression_context: ExpressionContext, context: Context
 ) -> FormattedLines:
-    expression = remove_outer_parentheses(expression)
-    return _format_concrete_expression(expression, expression_context, context)
+    stripped_expression = remove_outer_parentheses(expression)
+    if (
+        stripped_expression is not expression
+        and isinstance(expression, Tree)
+        and _has_standalone_comments(expression, context.standalone_comments)
+    ):
+        # Comments between the inner expression and the closing parenthesis
+        # can only be kept inside if the parentheses are kept.
+        innermost_par_expr = _get_innermost_par_expr(expression)
+        return _format_parentheses_to_multiple_lines(
+            innermost_par_expr,
+            expression_context,
+            context,
+            end_line=get_end_line(expression),
+        )
+    return _format_concrete_expression(stripped_expression, expression_context, context)
+
+
+def _get_innermost_par_expr(par_expr: Tree) -> Tree:
+    while isinstance(par_expr.children[0], Tree) and par_expr.children[0].data == (
+        "par_expr"
+    ):
+        par_expr = par_expr.children[0]
+    return par_expr
 
 
 def _format_concrete_expression(
@@ -264,19 +287,47 @@ def _format_kv_pair_to_multiple_lines(
 
 
 def _format_parentheses_to_multiple_lines(
-    par_expr: Tree, expression_context: ExpressionContext, context: Context
+    par_expr: Tree,
+    expression_context: ExpressionContext,
+    context: Context,
+    end_line: Optional[int] = None,
 ) -> FormattedLines:
     new_expression_context = ExpressionContext(
         f"{expression_context.prefix_string}(",
         expression_context.prefix_line,
         f"){expression_context.suffix_string}",
-        get_end_line(par_expr),
+        get_end_line(par_expr) if end_line is None else end_line,
     )
+    if par_expr.data == "par_expr":
+        return _format_enclosed_expression(
+            remove_outer_parentheses(par_expr.children[0]),
+            par_expr,
+            new_expression_context,
+            context,
+        )
     return _format_standalone_expression(
         par_expr.children[0],
         new_expression_context,
         context,
     )
+
+
+def _format_enclosed_expression(
+    expression: Node,
+    enclosing_expression: Tree,
+    expression_context: ExpressionContext,
+    context: Context,
+) -> FormattedLines:
+    # Standalone comments placed between the enclosed expression and the closing
+    # bracket are kept inside only if the expression is split into multiple lines.
+    if is_foldable(expression) and _has_standalone_comments(
+        enclosing_expression, context.standalone_comments
+    ):
+        assert isinstance(expression, Tree)
+        return _format_foldable_to_multiple_lines(
+            expression, expression_context, context
+        )
+    return _format_concrete_expression(expression, expression_context, context)
 
 
 def _format_string_to_multiple_lines(
@@ -428,8 +479,8 @@ def _format_subscription_to_multiple_lines(
         expression_context.suffix_line,
     )
     subscript = expression.children[1]
-    subscript_lines = _format_concrete_expression(
-        subscript, subscript_expression_context, context
+    subscript_lines = _format_enclosed_expression(
+        subscript, expression, subscript_expression_context, context
     )
     return subscriptee_lines[:-1] + subscript_lines
 
@@ -470,9 +521,12 @@ def _format_operator_chain_based_expression_to_multiple_lines(
     formatted_lines += _format_concrete_expression(
         fake_expression, child_expression_context, child_context
     )
+    closing_line = get_end_line(expression.children[-1])
+    if inside_par:
+        closing_line = max(closing_line, expression_context.suffix_line)
     formatted_lines.append(
         (
-            get_end_line(expression.children[-1]),
+            closing_line,
             "{}{}{}".format(
                 context.indent_string, rpar, expression_context.suffix_string
             ),
@@ -794,7 +848,10 @@ def _format_lambda_to_multiple_lines(
     context: Context,
 ) -> FormattedLines:
     expression_context_for_header = ExpressionContext(
-        expression_context.prefix_string, expression_context.prefix_line, "", -1
+        expression_context.prefix_string,
+        expression_context.prefix_line,
+        "",
+        get_end_line(a_lambda.children[0]),
     )
     header_lines = _format_concrete_expression(
         a_lambda.children[0], expression_context_for_header, context
@@ -802,7 +859,7 @@ def _format_lambda_to_multiple_lines(
 
     block_module = import_module("gdtoolkit.formatter.block")
     function_statement_module = import_module("gdtoolkit.formatter.function_statement")
-    child_context = context.create_child_context(expression_context.prefix_line)
+    child_context = context.create_child_context(get_end_line(a_lambda.children[0]))
     block_lines, _ = block_module.format_block(
         a_lambda.children[1:],
         function_statement_module.format_func_statement,
