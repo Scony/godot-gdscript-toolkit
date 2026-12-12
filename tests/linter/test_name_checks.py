@@ -322,6 +322,14 @@ def test_function_variable_name_nok(code):
 func foo():
     var XxxYyy = preload()
 """,
+"""
+func foo():
+    var visual_scene := preload("res://scene.tscn")
+""",
+"""
+func foo():
+    var _xx_yy = preload()
+""",
 ])
 def test_function_preload_variable_name_ok(code):
     simple_ok_check(code, disable=['unused-variable'])
@@ -329,7 +337,10 @@ def test_function_preload_variable_name_ok(code):
 
 @pytest.mark.parametrize('code', [
 """func foo():
-    var x_y = preload()
+    var xY = preload()
+""",
+"""func foo():
+    var X_Y = preload()
 """,
 ])
 def test_function_preload_variable_name_nok(code):

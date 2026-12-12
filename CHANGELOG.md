@@ -14,6 +14,7 @@
  - Moved packaging metadata to `pyproject.toml`
  - Fixed formatter crash on bare `return` in lambdas
  - Allowed leading underscore in function variable names (`function-variable-name` linter check)
+ - Allowed snake_case names for preloaded function variables, e.g. preloaded scenes (`function-preload-variable-name` linter check) (#418)
  - Fixed race condition when creating the parser cache directory concurrently
  - Fixed parsing of `@abstract` functions ending with a semicolon
  - Fixed parsing of single- and double-quoted strings spanning multiple lines (#365)
