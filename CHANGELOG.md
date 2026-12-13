@@ -1,6 +1,6 @@
 # Changelog
 
-## [master]
+## [4.8.0] 2026-12-13
 
 ### Added
  - Added `unused-variable` linter check
