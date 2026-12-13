@@ -261,7 +261,11 @@ _lambda_suite: _lambda_body
 _lambda_body: _NL _INDENT _func_stmt+ _DEDENT
 _standalone_lambda_stmt: _simple_func_stmt
                        | annotation* compound_func_stmt
+                       | annotation* inline_lambda_if
                        | annotation*
+// An inline conditional before a closing delimiter has no newline to consume.
+inline_lambda_if: inline_lambda_if_branch -> if_stmt
+inline_lambda_if_branch: "if" expr ":" _simple_func_stmt -> if_branch
 ?literal: NUMBER
         | string
         | rstring
