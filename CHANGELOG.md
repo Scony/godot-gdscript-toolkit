@@ -3,6 +3,7 @@
 ## [master]
 
 ### Added
+ - Added `trailing-whitespace: ignore-blank-lines` to allow indentation on blank lines in `gdlint`
  - Added `unused-variable` linter check
  - Added `--format gitlab` option to `gdlint` for emitting GitLab Code Quality reports
  - Added `# gdformat: off` and `# gdformat: on` comments for disabling formatting (#52)

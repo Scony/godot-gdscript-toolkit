@@ -144,3 +144,19 @@ class X:
 ])
 def test_mixed_tabs_and_spaces_nok(code):
     simple_nok_check(code, 'mixed-tabs-and-spaces', line=4)
+
+
+def test_trailing_ws_option_ignores_only_blank_lines():
+    code = "func foo():\n\tprint(1)\n\t\n\tprint(2) \n"
+    config = DEFAULT_CONFIG.copy()
+    config["trailing-whitespace"] = "ignore-blank-lines"
+
+    def reports(settings):
+        return [
+            problem.line
+            for problem in lint_code(code, settings)
+            if problem.name == "trailing-whitespace"
+        ]
+
+    assert reports(DEFAULT_CONFIG) == [3, 4]
+    assert reports(config) == [4]

@@ -27,7 +27,10 @@ def lint(
         ),
         (
             "trailing-whitespace",
-            _trailing_ws_check,
+            partial(
+                _trailing_ws_check,
+                config.get("trailing-whitespace") == "ignore-blank-lines",
+            ),
         ),
         (
             "mixed-tabs-and-spaces",
@@ -81,10 +84,12 @@ def _max_file_lines_check(threshold, code: str) -> List[Problem]:
     return problems
 
 
-def _trailing_ws_check(code: str) -> List[Problem]:
+def _trailing_ws_check(ignore_blank_lines: bool, code: str) -> List[Problem]:
     problems = []
     lines = code.splitlines()
     for line_number, line in enumerate(lines):
+        if ignore_blank_lines and not line.strip(" \t"):
+            continue
         if re.search(r"\s$", line) is not None:
             problems.append(
                 Problem(
