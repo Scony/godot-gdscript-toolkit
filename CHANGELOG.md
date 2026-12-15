@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+ - Fixed parsing of `get` and `set` when used as values, such as in a loop or function argument (#442)
+
 ## [4.8.0] 2026-12-13
 
 ### Added
