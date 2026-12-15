@@ -131,6 +131,10 @@ func foo(x):
     print(x)
 """,
 """
+func foo(get, set):
+    return [get.value, set]
+""",
+"""
 func foo(_x):
     pass
 """,
@@ -144,6 +148,10 @@ def test_unused_argument_ok(code):
 func foo(x):
     pass
 """,
+"""
+func foo(get):
+    print(self.get("name"), get("name"))
+""",
 ])
 def test_unused_argument_nok(code):
     simple_nok_check(code, 'unused-argument')
@@ -154,6 +162,12 @@ def test_unused_argument_nok(code):
 func foo():
     var x = 1
     print(x)
+""",
+"""
+func foo():
+    var set := [1, 2]
+    for item in set:
+        print(item)
 """,
 """
 func foo():
@@ -255,6 +269,11 @@ var x:
 var x:
     set(value):
         var y = value
+""", 4),
+("""
+var x:
+    set(value):
+        var set = value
 """, 4),
 ])
 def test_unused_variable_nok(code, line):

@@ -247,6 +247,8 @@ getattr: call_expr _attr+
      | array
      | dict
      | NAME
+     | GET
+     | SET
      | HEX
      | BIN
      | lambda

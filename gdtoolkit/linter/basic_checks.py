@@ -1,3 +1,4 @@
+from collections import Counter
 from types import MappingProxyType
 from typing import Dict, List, Set
 
@@ -143,14 +144,9 @@ def _unused_argument_check(parse_tree: Tree) -> List[Problem]:
                     argument_definitions.get(arg_name, 0) + 1
                 )
                 argument_tokens[arg_name] = arg_name_token
-            name_occurances = {}  # type: Dict[str, int]
-            for xnode in func_def.iter_subtrees():
-                for node in xnode.children:
-                    if isinstance(node, Token) and node.type == "NAME":
-                        name = node.value
-                        name_occurances[name] = name_occurances.get(name, 0) + 1
+            name_occurrences = _count_name_occurrences(func_def)
             for argument, argument_definitions_number in argument_definitions.items():
-                if argument_definitions_number == name_occurances[
+                if argument_definitions_number == name_occurrences[
                     argument
                 ] and not argument.startswith("_"):
                     problems.append(
@@ -175,13 +171,7 @@ def _unused_variable_check(parse_tree: Tree) -> List[Problem]:
             find_name_token_among_children(func_var_stmt.children[0])
             for func_var_stmt in _find_func_var_stmts_in_scope(scope)
         ]
-        name_occurances = {}  # type: Dict[str, int]
-        for node in scope.iter_subtrees():
-            for child in node.children:
-                if isinstance(child, Token) and child.type == "NAME":
-                    name_occurances[child.value] = (
-                        name_occurances.get(child.value, 0) + 1
-                    )
+        name_occurrences = _count_name_occurrences(scope)
         variable_definitions = {}  # type: Dict[str, int]
         for token in variable_tokens:
             variable_definitions[token.value] = (  # type: ignore
@@ -191,7 +181,7 @@ def _unused_variable_check(parse_tree: Tree) -> List[Problem]:
             name = token.value  # type: ignore
             if name.startswith("_"):
                 continue
-            if variable_definitions[name] == name_occurances[name]:
+            if variable_definitions[name] == name_occurrences[name]:
                 problems.append(
                     Problem(
                         name="unused-variable",
@@ -201,6 +191,33 @@ def _unused_variable_check(parse_tree: Tree) -> List[Problem]:
                     )
                 )
     return problems
+
+
+def _count_name_occurrences(scope: Tree) -> Counter[str]:
+    return Counter(
+        child.value
+        for node in scope.iter_subtrees()
+        for index, child in enumerate(node.children)
+        if isinstance(child, Token)
+        and (
+            child.type == "NAME"
+            or (child.type in ("GET", "SET") and _is_get_or_set_reference(node, index))
+        )
+    )
+
+
+def _is_get_or_set_reference(parent: Tree, index: int) -> bool:
+    # In a member access, only the receiver can refer to a local name.
+    if parent.data == "getattr":
+        return index == 0
+    # The first token in these rules is the accessor keyword or built-in call.
+    return index != 0 or parent.data not in (
+        "property_custom_setter",
+        "property_custom_getter",
+        "property_delegate_set",
+        "property_delegate_get",
+        "standalone_call",
+    )
 
 
 _VARIABLE_SCOPES = [
