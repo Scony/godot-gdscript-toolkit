@@ -279,7 +279,7 @@ trailing_comma: ","
 dict: "{" [c_dict_element ("," c_dict_element)* [trailing_comma]] "}"
     | "{" [eq_dict_element ("," eq_dict_element)* [trailing_comma]] "}"
 c_dict_element: type_cast ":" type_cast
-eq_dict_element: NAME "=" type_cast
+eq_dict_element: (NAME | string | rstring) "=" type_cast
 
 SET: "set"
 GET: "get"

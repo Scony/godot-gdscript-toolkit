@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+ - Lua-style dictionaries now accept string / raw-string / triple-quoted-string keys on `=` (`eq_dict_element`), matching the Godot 4.6.x engine grammar (GUT's `error_tracker.gd` and other real-world addons rely on this form)
+
 ## [4.8.0] 2026-12-13
 
 ### Added
