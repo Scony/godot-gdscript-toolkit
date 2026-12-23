@@ -25,6 +25,7 @@ Examples:
   echo 'pass' | gdformat -   # reads from STDIN
 """
 
+import codecs
 import sys
 import os
 import logging
@@ -178,7 +179,7 @@ def _check_files_formatting(
     failed_files = set()
     for file_path in files:
         try:
-            with open(file_path, "r", encoding="utf-8") as handle:
+            with open(file_path, "r", encoding="utf-8-sig") as handle:
                 code = handle.read()
                 success, actually_formatted, formatted_code = _format_code(
                     code, line_length, spaces_for_indent, file_path, safety_checks
@@ -228,6 +229,7 @@ def _check_files_formatting(
     sys.exit(1)
 
 
+# pylint: disable-next=too-many-locals
 def _format_files(
     files: List[str],
     line_length: int,
@@ -238,14 +240,14 @@ def _format_files(
     failed_files = set()
     for file_path in files:
         try:
-            code, newline = _read_file_with_newline(file_path)
+            code, newline, encoding = _read_file_with_newline(file_path)
             success, actually_formatted, formatted_code = _format_code(
                 code, line_length, spaces_for_indent, file_path, safety_checks
             )
             if success and actually_formatted:
                 print(f"reformatted {file_path}")
                 formatted_files.add(file_path)
-                _write_file(file_path, formatted_code, newline)
+                _write_file(file_path, formatted_code, newline, encoding)
             elif not success:
                 failed_files.add(file_path)
         except OSError as exceptions:
@@ -267,17 +269,21 @@ def _format_files(
     sys.exit(0 if len(failed_files) == 0 else 1)
 
 
-def _read_file_with_newline(file_path: str) -> Tuple[str, str]:
-    with open(file_path, "r", encoding="utf-8") as handle:
+def _read_file_with_newline(file_path: str) -> Tuple[str, str, str]:
+    with open(file_path, "rb") as binary_handle:
+        # Godot accepts a UTF-8 BOM, so skip it for parsing and write it back.
+        has_bom = binary_handle.read(len(codecs.BOM_UTF8)) == codecs.BOM_UTF8
+    encoding = "utf-8-sig" if has_bom else "utf-8"
+    with open(file_path, "r", encoding=encoding) as handle:
         code = handle.read()
         # Keep CRLF only if the file used it exclusively, otherwise use LF,
         # so that the platform default (CRLF on Windows) is never forced.
         newline = "\r\n" if handle.newlines == "\r\n" else "\n"
-    return code, newline
+    return code, newline, encoding
 
 
-def _write_file(file_path: str, code: str, newline: str) -> None:
-    with open(file_path, "w", encoding="utf-8", newline=newline) as handle:
+def _write_file(file_path: str, code: str, newline: str, encoding: str) -> None:
+    with open(file_path, "w", encoding=encoding, newline=newline) as handle:
         handle.write(code)
 
 

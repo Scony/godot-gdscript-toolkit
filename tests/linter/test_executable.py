@@ -152,3 +152,10 @@ def test_gitlab_format_fingerprints_survive_line_shifts(tmp_path):
         return [entry["fingerprint"] for entry in json.loads(outcome.stdout.decode())]
 
     assert lint("var Xx = 1\nvar Xx = 2") == lint("\n\nvar Xx = 1\nvar Xx = 2")
+
+
+def test_file_with_utf8_bom(tmp_path):
+    dummy_file = tmp_path / "script.gd"
+    dummy_file.write_bytes(b"\xef\xbb\xbfextends Node\n")
+    outcome = subprocess.run(["gdlint", dummy_file], check=False, capture_output=True)
+    assert outcome.returncode == 0, outcome.stderr.decode()

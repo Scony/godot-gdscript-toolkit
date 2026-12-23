@@ -42,7 +42,7 @@ def main():
 
 def _cc(file_path: str) -> None:
     try:
-        with open(file_path, "r", encoding="utf-8") as handle:
+        with open(file_path, "r", encoding="utf-8-sig") as handle:
             python_code, line_mapping = convert_code_with_line_mapping(handle.read())
             results = cc_visit(python_code)
             if not results:

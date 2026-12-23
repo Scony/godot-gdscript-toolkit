@@ -67,3 +67,10 @@ func test():
     assert outcome.returncode == 1
     assert len(outcome.stdout.decode().splitlines()) == 0
     assert len(outcome.stderr.decode().splitlines()) > 0
+
+
+def test_parsing_file_with_utf8_bom_succeeds(tmp_path):
+    dummy_file = tmp_path / "script.gd"
+    dummy_file.write_bytes(b"\xef\xbb\xbfextends Node\n")
+    outcome = subprocess.run(["gdparse", dummy_file], check=False, capture_output=True)
+    assert outcome.returncode == 0, outcome.stderr.decode()

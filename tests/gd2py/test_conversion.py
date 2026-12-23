@@ -1,4 +1,5 @@
 import os
+import subprocess
 
 from gdtoolkit.gd2py import convert_code
 
@@ -36,3 +37,11 @@ def test_conversion_success(gdscript_path):
     with open(gdscript_path, "r", encoding="utf-8") as file_handle:
         code = file_handle.read()
         convert_code(code)
+
+
+def test_executable_accepts_utf8_bom(tmp_path):
+    dummy_file = tmp_path / "script.gd"
+    dummy_file.write_bytes(b"\xef\xbb\xbfpass\n")
+    outcome = subprocess.run(["gd2py", dummy_file], check=False, capture_output=True)
+    assert outcome.returncode == 0, outcome.stderr.decode()
+    assert b"pass" in outcome.stdout

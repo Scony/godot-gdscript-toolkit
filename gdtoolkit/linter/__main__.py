@@ -158,7 +158,7 @@ def _update_config_with_missing_entries_inplace(config: dict) -> None:
 def _lint_file(file_path: str, config: MappingProxyType) -> Optional[List[Problem]]:
     # Returns 'None' if the file cannot be opened or parsed (reported to stderr).
     try:
-        with open(file_path, "r", encoding="utf-8") as handle:
+        with open(file_path, "r", encoding="utf-8-sig") as handle:
             content = handle.read()
             return lint_code(content, config)
     except OSError as exception:

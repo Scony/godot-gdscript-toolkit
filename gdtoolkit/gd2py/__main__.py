@@ -31,5 +31,5 @@ def main():
         __doc__,
         version="gd2py {}".format(pkg_version("gdtoolkit")),
     )
-    with open(arguments["<path>"], "r", encoding="utf-8") as handle:
+    with open(arguments["<path>"], "r", encoding="utf-8-sig") as handle:
         print(convert_code(handle.read()))
