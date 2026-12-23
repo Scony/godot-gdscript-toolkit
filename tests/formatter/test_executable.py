@@ -217,3 +217,20 @@ def test_formatting_preserves_crlf_line_endings(tmp_path):
     outcome = subprocess.run(["gdformat", dummy_file], check=False, capture_output=True)
     assert outcome.returncode == 0, outcome.stderr.decode()
     assert dummy_file.read_bytes() == b"pass\r\npass\r\n"
+
+
+def test_formatting_preserves_utf8_bom(tmp_path):
+    dummy_file = tmp_path / "script.gd"
+    dummy_file.write_bytes(b"\xef\xbb\xbfpass;pass\r\n")
+    outcome = subprocess.run(["gdformat", dummy_file], check=False, capture_output=True)
+    assert outcome.returncode == 0, outcome.stderr.decode()
+    assert dummy_file.read_bytes() == b"\xef\xbb\xbfpass\r\npass\r\n"
+
+
+def test_checking_formatted_file_with_utf8_bom(tmp_path):
+    dummy_file = tmp_path / "script.gd"
+    dummy_file.write_bytes(b"\xef\xbb\xbfpass\n")
+    outcome = subprocess.run(
+        ["gdformat", "--check", dummy_file], check=False, capture_output=True
+    )
+    assert outcome.returncode == 0, outcome.stderr.decode()

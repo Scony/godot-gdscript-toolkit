@@ -50,3 +50,13 @@ class Inner:
         "    F 9:1 foo - A (2)",
     ]
     assert len(outcome.stderr.decode().splitlines()) == 0
+
+
+def test_cc_on_file_with_utf8_bom_succeeds(tmp_path):
+    dummy_file = tmp_path / "script.gd"
+    dummy_file.write_bytes(b"\xef\xbb\xbffunc foo(): pass\n")
+    outcome = subprocess.run(
+        ["gdradon", "cc", dummy_file], check=False, capture_output=True
+    )
+    assert outcome.returncode == 0, outcome.stderr.decode()
+    assert outcome.stdout.decode().splitlines()[1:] == ["    F 1:0 foo - A (1)"]

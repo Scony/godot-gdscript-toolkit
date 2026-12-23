@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- Fixed `gdformat`, `gdlint`, `gdparse`, `gd2py` and `gdradon` failing on files that start with a UTF-8 byte order mark; `gdformat` keeps the mark when it rewrites a file
+
 ## [4.8.0] 2026-12-13
 
 ### Added
