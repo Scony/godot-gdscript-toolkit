@@ -96,8 +96,21 @@ class GDScriptIndenter(Indenter):
         self.indent_level.pop()
         self.undedented_lambdas_at_paren_level[self.paren_level] -= 1
         if not had_newline:
-            yield Token.new_borrow_pos(self.NL_type, "N/A", token)
-        yield Token.new_borrow_pos(self.DEDENT_type, "N/A", token)
+            yield self._create_empty_token(self.NL_type, token)
+        yield self._create_empty_token(self.DEDENT_type, token)
+
+    def _create_empty_token(self, token_type: str, next_token: Token) -> Token:
+        # The token has no width so that the lambda body ends before the next token.
+        return Token(
+            token_type,
+            "N/A",
+            next_token.start_pos,
+            next_token.line,
+            next_token.column,
+            next_token.line,
+            next_token.column,
+            next_token.start_pos,
+        )
 
     def _current_token_is_just_after_lambda_header(self):
         extra_rpars = [0]

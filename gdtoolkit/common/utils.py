@@ -73,3 +73,9 @@ def get_column(node: Node) -> int:
     if isinstance(node, Tree):
         return node.meta.column
     return node.column
+
+
+def get_end_column(node: Node) -> Optional[int]:
+    if isinstance(node, Tree):
+        return node.meta.end_column
+    return node.end_column
