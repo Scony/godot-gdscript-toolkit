@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+ - Fixed formatter separating `@warning_ignore` from its function when the warning name is in single quotes
+
 ## [4.8.0] 2026-12-13
 
 ### Added
