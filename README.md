@@ -183,13 +183,13 @@ See the discussion in https://github.com/Scony/godot-gdscript-toolkit/issues/239
 
 ## Using gdtoolkit in pre-commit
 
-To add gdtoolkit as a pre-commit hook, check the latest GitHub version (e.g. `4.5.0`) and add the following to your `.pre-commit-config.yaml`:
+To add gdtoolkit as a pre-commit hook, check the latest GitHub version (e.g. `4.8.0`) and add the following to your `.pre-commit-config.yaml`:
 
 ```Yaml
 repos:
   # GDScript Toolkit
   - repo: https://github.com/Scony/godot-gdscript-toolkit
-    rev: 4.5.0
+    rev: 4.8.0
     hooks:
       - id: gdlint
       - id: gdformat
