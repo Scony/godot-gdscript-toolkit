@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+ - Fixed formatter corrupting strings with escaped quotes when changing their quote style, and changing the value of raw strings
+
 ## [4.8.0] 2026-12-13
 
 ### Added
