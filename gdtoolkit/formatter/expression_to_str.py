@@ -1,3 +1,4 @@
+import re
 from typing import List
 
 from lark import Tree, Token
@@ -306,25 +307,42 @@ def _long_string_to_str(string: Token) -> str:
 
 
 def _long_rstring_to_str(rstring: Token) -> str:
-    actual_string = rstring.value
-    return _long_string_to_str(Token("LONG_STRING", actual_string[1:]))
+    actual_string = rstring.value[1:]
+    if actual_string.startswith("'''"):
+        return _requote_raw_string(actual_string[3:-3], actual_string)
+    return actual_string
+
+
+def _preferred_quote(string_data: str) -> str:
+    return '"' if string_data.count('"') <= string_data.count("'") else "'"
 
 
 def _regular_string_to_str(string: Token) -> str:
     actual_string = string.value
-    actual_string_data = actual_string[1:-1]
-    quotes_num = actual_string_data.count('"')
-    aposes_num = actual_string_data.count("'")
-    target = '"' if quotes_num <= aposes_num else "'"
-    if target == '"' and actual_string.startswith("'"):
-        actual_string_data = actual_string_data.replace("\\'", "'")
-        actual_string_data = actual_string_data.replace('"', '\\"')
-    if target == "'" and actual_string.startswith('"'):
-        actual_string_data = actual_string_data.replace('\\"', '"')
-        actual_string_data = actual_string_data.replace("'", "\\'")
+    source = actual_string[0]
+    target = _preferred_quote(actual_string[1:-1])
+
+    def requote(match: re.Match) -> str:
+        part = match.group()
+        if part == target:
+            return "\\" + target
+        if source != target and part == "\\" + source:
+            return source
+        return part
+
+    # Match escape sequences as a whole, so that they are never split apart.
+    actual_string_data = re.sub(r"\\.|['\"]", requote, actual_string[1:-1])
     return "{}{}{}".format(target, actual_string_data, target)  # pylint: disable=W1308
 
 
 def _regular_rstring_to_str(rstring: Token) -> str:
-    actual_string = rstring.value
-    return _regular_string_to_str(Token("REGULAR_STRING", actual_string[1:]))
+    actual_string = rstring.value[1:]
+    return _requote_raw_string(actual_string[1:-1], actual_string)
+
+
+def _requote_raw_string(string_data: str, original: str) -> str:
+    # Raw strings cannot be re-escaped, as backslashes are part of their value.
+    target = _preferred_quote(string_data)
+    if target in re.findall(r"\\.|.", string_data):
+        return original
+    return "{}{}{}".format(target, string_data, target)  # pylint: disable=W1308
