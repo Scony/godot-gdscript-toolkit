@@ -133,7 +133,7 @@ def is_non_standalone_annotation(statement: Tree) -> bool:
         return False
     if name != "warning_ignore":
         return True
-    ignoree = statement.children[1].children[0].children[0].value.strip('"')
+    ignoree = statement.children[1].children[0].children[0].value.strip("\"'")
     if ignoree in _NON_STANDALONE_WARNING_IGNORES:
         return True
     return False
