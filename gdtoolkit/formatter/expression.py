@@ -345,9 +345,12 @@ def _format_string_to_multiple_lines(
         )
     ]  # type: FormattedLines
     for middle_line in lines[1:-1]:
-        formatted_lines.append((get_line(string), middle_line))
+        formatted_lines.append((expression_context.prefix_line, middle_line))
     formatted_lines.append(
-        (get_line(string), f"{lines[-1]}{expression_context.suffix_string}")
+        (
+            expression_context.prefix_line,
+            f"{lines[-1]}{expression_context.suffix_string}",
+        )
     )
     return formatted_lines
 
@@ -505,9 +508,12 @@ def _format_operator_chain_based_expression_to_multiple_lines(
         "",
         expression_context.suffix_line,
     )
+    closing_line = get_end_line(expression.children[-1])
+    if inside_par:
+        closing_line = max(closing_line, expression_context.suffix_line)
     fake_meta = Meta()
     fake_meta.line = expression_context.prefix_line
-    fake_meta.end_line = expression_context.suffix_line
+    fake_meta.end_line = closing_line
     fake_expression = Tree(
         "contextless_operator_chain_based_expression", expression.children, fake_meta
     )
@@ -522,9 +528,6 @@ def _format_operator_chain_based_expression_to_multiple_lines(
     formatted_lines += _format_concrete_expression(
         fake_expression, child_expression_context, child_context
     )
-    closing_line = get_end_line(expression.children[-1])
-    if inside_par:
-        closing_line = max(closing_line, expression_context.suffix_line)
     formatted_lines.append(
         (
             closing_line,

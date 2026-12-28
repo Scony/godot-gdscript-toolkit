@@ -138,30 +138,36 @@ def _add_standalone_comments(
 ) -> FormattedLines:
     remaining_comments = standalone_comments[:]
     postprocessed_lines = []  # type: FormattedLines
-    currently_inside_expression = False
-    last_experssion_line_no = None
 
     for line_no, line in reversed(formatted_lines):
         if line_no is None:
-            postprocessed_lines.append((line_no, line))
-            currently_inside_expression = False
-            continue
-        if not currently_inside_expression:
-            postprocessed_lines.append((line_no, line))
-            currently_inside_expression = True
-            last_experssion_line_no = line_no
-            continue
-        comments = remaining_comments[line_no:last_experssion_line_no]
-        remaining_comments = remaining_comments[:line_no]
-        indent = _get_greater_indent(line, postprocessed_lines[-1][1], indent_regex)
-        postprocessed_lines += [
-            (None, f"{indent}{comment}")
-            for comment in reversed(comments)
-            if comment is not None
-        ]
+            remaining_comments, comments = _split_at_comment(remaining_comments, line)
+        else:
+            comments = remaining_comments[line_no:]
+            remaining_comments = remaining_comments[:line_no]
+        if any(comment is not None for comment in comments):
+            indent = _get_greater_indent(line, postprocessed_lines[-1][1], indent_regex)
+            postprocessed_lines += [
+                (None, f"{indent}{comment}")
+                for comment in reversed(comments)
+                if comment is not None
+            ]
         postprocessed_lines.append((line_no, line))
 
     return list(reversed(postprocessed_lines))
+
+
+def _split_at_comment(
+    comments: List[Optional[str]], line: str
+) -> Tuple[List[Optional[str]], List[Optional[str]]]:
+    """Splits comments into those before and those after the comment from the given
+    line. If the line is not a comment, there are none after it."""
+    comment_from_line = line.strip()
+    if comment_from_line != "":
+        for i in range(len(comments) - 1, -1, -1):
+            if comments[i] == comment_from_line:
+                return comments[:i], comments[i + 1 :]
+    return comments, []
 
 
 def _get_greater_indent(line_a: str, line_b: str, indent_regex: re.Pattern):
