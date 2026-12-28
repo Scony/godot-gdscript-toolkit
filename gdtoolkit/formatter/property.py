@@ -1,7 +1,7 @@
 from lark import Tree, Token
 from lark.tree import Meta
 
-from ..common.utils import find_tree_among_children, get_line
+from ..common.utils import find_tree_among_children, get_end_line, get_line
 from .types import FormattedLine, FormattedLines, Outcome
 from .context import Context
 from .block import format_block
@@ -109,5 +109,5 @@ def _format_property_delegate(property_delegate: Tree, context: Context) -> Outc
                 ),
             )
         ],
-        get_line(property_delegate),
+        get_end_line(property_delegate),
     )

@@ -1,5 +1,11 @@
 # Changelog
 
+## [master]
+
+### Changed
+ - Fixed parsing of comments and empty lines after a line continuation
+ - Fixed formatter dropping some of the standalone comments placed inside of an expression
+
 ## [4.8.0] 2026-12-13
 
 ### Added
