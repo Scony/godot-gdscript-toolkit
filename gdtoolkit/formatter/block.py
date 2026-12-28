@@ -3,7 +3,7 @@ from typing import List, Callable
 
 from lark import Tree
 
-from ..common.utils import get_line, get_column
+from ..common.utils import get_line, get_column, get_end_line, get_end_column
 from .types import Outcome, FormattedLines
 from .context import Context
 from .constants import (
@@ -126,6 +126,10 @@ def _find_dedent_line_number(
         or context.indent == 0
     ):
         return len(context.gdscript_code_lines)
+    if _is_followed_by_code_in_the_same_line(
+        statements[-1], previously_processed_line_number, context
+    ):
+        return previously_processed_line_number + 1
     block_indent = _get_block_source_indent(statements, context)
     line_no = previously_processed_line_number + 1
     for line in context.gdscript_code_lines[previously_processed_line_number + 1 :]:
@@ -138,6 +142,19 @@ def _find_dedent_line_number(
         else:
             break
     return line_no
+
+
+def _is_followed_by_code_in_the_same_line(
+    statement: Tree, last_line_number: int, context: Context
+) -> bool:
+    # Only a lambda body can be followed by code, e.g. by the next call argument.
+    # Any comment below that line is not a part of the body then.
+    end_column = get_end_column(statement)
+    if get_end_line(statement) != last_line_number or end_column is None:
+        return False  # The statement includes the newline after it.
+    last_line = context.gdscript_code_lines[last_line_number]
+    rest_of_line = last_line[end_column - 1 :].lstrip("; \t")
+    return rest_of_line != "" and not rest_of_line.startswith("#")
 
 
 def _get_block_source_indent(statements: List[Tree], context: Context) -> int:

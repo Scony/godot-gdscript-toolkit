@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+ - Fixed formatter moving comments of the next argument into a multiline lambda, which could comment out a comma
+
 ## [4.8.0] 2026-12-13
 
 ### Added
