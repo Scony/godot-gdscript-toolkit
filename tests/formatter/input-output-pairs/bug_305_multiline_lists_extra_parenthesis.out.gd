@@ -32,6 +32,19 @@ func _ready():
 		| very_long_variable_name2_iiiiiiiiiiiiiiiiiiiiii
 	)
 
+	print(
+		very_long_variable_name1_iiiiiiiiiiiiiiiiiiiiii,
+		very_long_variable_name1_iiiiiiiiiiiiiiiiiiiiii
+		+ very_long_variable_name2_iiiiiiiiiiiiiiiiiiiiii,
+		very_long_variable_name1_iiiiiiiiiiiiiiiiiiiiii
+		+ very_long_variable_name2_iiiiiiiiiiiiiiiiiiiiii
+		+ very_long_variable_name1_iiiiiiiiiiiiiiiiiiiiii,
+		very_long_variable_name1_iiiiiiiiiiiiiiiiiiiiii
+		+ very_long_variable_name2_iiiiiiiiiiiiiiiiiiiiii
+		+ very_long_variable_name1_iiiiiiiiiiiiiiiiiiiiii
+		+ very_long_variable_name2_iiiiiiiiiiiiiiiiiiiiii
+	)
+
 	var array1 = [
 		"Long string with added formatting %d and %s ......................................."
 		% [1, "string"],

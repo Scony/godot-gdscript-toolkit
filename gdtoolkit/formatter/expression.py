@@ -562,14 +562,16 @@ def _format_contextless_operator_chain_based_expression_to_multiple_lines(
         value, ExpressionContext("", get_line(value), "", get_end_line(value)), context
     )
     formatted_lines += lines
-    operator_expr_chain = zip(expression.children[1::2], expression.children[2::2])
-    for operator, child in operator_expr_chain:
+    operands = expression.children[2::2]
+    operator_expr_chain = zip(expression.children[1::2], operands)
+    for index, (operator, child) in enumerate(operator_expr_chain):
+        suffix = "" if index != len(operands) - 1 else expression_context.suffix_string
         lines = _format_concrete_expression(
             child,
             ExpressionContext(
                 f"{expression_to_str(operator)} ",
                 get_line(child),
-                expression_context.suffix_string,
+                suffix,
                 get_end_line(child),
             ),
             context,
