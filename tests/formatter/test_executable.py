@@ -1,5 +1,8 @@
 import subprocess
 
+from gdtoolkit.formatter import DEFAULT_CONFIG
+from gdtoolkit.formatter.__main__ import _load_config_file_or_default
+
 from ..common import write_file
 
 
@@ -217,3 +220,22 @@ def test_formatting_preserves_crlf_line_endings(tmp_path):
     outcome = subprocess.run(["gdformat", dummy_file], check=False, capture_output=True)
     assert outcome.returncode == 0, outcome.stderr.decode()
     assert dummy_file.read_bytes() == b"pass\r\npass\r\n"
+
+
+def test_dumped_default_config_is_loaded_back_unchanged(tmp_path):
+    outcome = subprocess.run(
+        ["gdformat", "--dump-default-config"], cwd=tmp_path, check=False
+    )
+    assert outcome.returncode == 0
+    config = _load_config_file_or_default(str(tmp_path / "gdformatrc"))
+    assert config == DEFAULT_CONFIG
+
+
+def test_config_w_python_tag_is_rejected(tmp_path):
+    dummy_file = write_file(tmp_path, "script.gd", "pass")
+    write_file(tmp_path, "gdformatrc", "unknown-entry: !!python/name:builtins.len")
+    outcome = subprocess.run(
+        ["gdformat", dummy_file], cwd=tmp_path, check=False, capture_output=True
+    )
+    assert outcome.returncode != 0
+    assert "python/name:builtins.len" in outcome.stderr.decode()

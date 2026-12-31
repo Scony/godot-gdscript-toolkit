@@ -2,6 +2,9 @@ import json
 import pathlib
 import subprocess
 
+from gdtoolkit.linter import DEFAULT_CONFIG
+from gdtoolkit.linter.__main__ import _load_config_file_or_default
+
 from ..common import write_file
 
 
@@ -31,6 +34,22 @@ def test_invalid_file_w_config(tmp_path):
         subprocess.run(["gdlint", dummy_file], cwd=tmp_path, check=False).returncode
         != 0
     )
+
+
+def test_dumped_default_config_is_loaded_back_unchanged(tmp_path):
+    assert subprocess.run(["gdlint", "-d"], cwd=tmp_path, check=False).returncode == 0
+    config = _load_config_file_or_default(str(tmp_path / "gdlintrc"))
+    assert config == DEFAULT_CONFIG
+
+
+def test_config_w_python_tag_is_rejected(tmp_path):
+    dummy_file = write_file(tmp_path, "script.gd", "pass")
+    write_file(tmp_path, "gdlintrc", "unknown-entry: !!python/name:builtins.len")
+    outcome = subprocess.run(
+        ["gdlint", dummy_file], cwd=tmp_path, check=False, capture_output=True
+    )
+    assert outcome.returncode != 0
+    assert "python/name:builtins.len" in outcome.stderr.decode()
 
 
 def test_pretty_printing_missing_file():

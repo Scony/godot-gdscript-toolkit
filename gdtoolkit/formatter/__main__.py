@@ -133,7 +133,7 @@ def _load_config_file_or_default(config_file_path: Optional[str]) -> MappingProx
     if config_file_path is not None:
         logging.info("Config file found: '%s'", config_file_path)
         with open(config_file_path, "r", encoding="utf-8") as handle:
-            return yaml.load(handle.read(), Loader=yaml.Loader)
+            return yaml.safe_load(handle.read())
 
     logging.info("""No 'gdformatrc' nor '.gdformatrc' found. Using default config...""")
     return DEFAULT_CONFIG
