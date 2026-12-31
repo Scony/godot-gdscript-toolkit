@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+ - Fixed `gdlint` and `gdformat` executing Python tags from config files (#448)
+
 ## [4.8.0] 2026-12-13
 
 ### Added
