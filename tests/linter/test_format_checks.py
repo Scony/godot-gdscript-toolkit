@@ -74,6 +74,18 @@ func foo():
 func foo():
 	x.bar()
 """,
+"""
+var test := \"\"\"   
+	Hello World  
+	  this is a message\t
+	\"\"\"
+""",
+"""
+func foo():
+	print(r\'\'\'
+	  a  
+	b\'\'\')
+""",
 ])
 def test_trailing_ws_ok(code):
     simple_ok_check(code)
@@ -96,6 +108,24 @@ def test_trailing_ws_ok(code):
 ])
 def test_trailing_ws_nok(code):
     simple_nok_check(code, 'trailing-whitespace')
+
+
+# pylint: disable=trailing-whitespace
+@pytest.mark.parametrize('code, line', [
+("""
+var test := \"\"\"
+	Hello World
+	\"\"\" 
+""", 4),
+("""
+var test := \"\"\"
+	Hello World
+	\"\"\"
+var x = 1 
+""", 5),
+])
+def test_trailing_ws_after_multiline_string_nok(code, line):
+    simple_nok_check(code, 'trailing-whitespace', line=line)
 
 
 @pytest.mark.parametrize('code', [

@@ -1,5 +1,10 @@
 # Changelog
 
+## [master]
+
+### Changed
+ - Fixed `trailing-whitespace` linter check reporting lines inside multiline strings
+
 ## [4.8.0] 2026-12-13
 
 ### Added

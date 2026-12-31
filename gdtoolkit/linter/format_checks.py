@@ -3,7 +3,7 @@ from functools import partial
 from types import MappingProxyType
 from typing import Callable, List, Set, Tuple
 
-from lark import Tree
+from lark import Token, Tree
 
 from .problem import Problem
 
@@ -27,7 +27,10 @@ def lint(
         ),
         (
             "trailing-whitespace",
-            _trailing_ws_check,
+            partial(
+                _trailing_ws_check,
+                _gather_lines_ending_inside_multiline_strings(parse_tree),
+            ),
         ),
         (
             "mixed-tabs-and-spaces",
@@ -81,10 +84,14 @@ def _max_file_lines_check(threshold, code: str) -> List[Problem]:
     return problems
 
 
-def _trailing_ws_check(code: str) -> List[Problem]:
+def _trailing_ws_check(
+    lines_ending_inside_multiline_strings: Set[int], code: str
+) -> List[Problem]:
     problems = []
     lines = code.splitlines()
     for line_number, line in enumerate(lines):
+        if line_number + 1 in lines_ending_inside_multiline_strings:
+            continue
         if re.search(r"\s$", line) is not None:
             problems.append(
                 Problem(
@@ -97,14 +104,28 @@ def _trailing_ws_check(code: str) -> List[Problem]:
     return problems
 
 
+def _gather_multiline_string_tokens(parse_tree: Tree) -> List[Token]:
+    return list(
+        parse_tree.scan_values(
+            lambda v: getattr(v, "type", None)
+            in ["LONG_STRING", "LONG_RSTRING", "REGULAR_STRING", "REGULAR_RSTRING"]
+        )
+    )
+
+
 def _gather_lines_inside_multiline_strings(parse_tree: Tree) -> Set[int]:
     lines = set()  # type: Set[int]
-    for token in parse_tree.scan_values(
-        lambda v: getattr(v, "type", None)
-        in ["LONG_STRING", "LONG_RSTRING", "REGULAR_STRING", "REGULAR_RSTRING"]
-    ):
+    for token in _gather_multiline_string_tokens(parse_tree):
         # Leading whitespace of every line but the first one belongs to the string.
         lines.update(range(token.line + 1, token.end_line + 1))
+    return lines
+
+
+def _gather_lines_ending_inside_multiline_strings(parse_tree: Tree) -> Set[int]:
+    lines = set()  # type: Set[int]
+    for token in _gather_multiline_string_tokens(parse_tree):
+        # Trailing whitespace of every line but the last one belongs to the string.
+        lines.update(range(token.line, token.end_line))
     return lines
 
 
