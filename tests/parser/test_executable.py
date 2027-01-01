@@ -1,3 +1,4 @@
+import os
 import subprocess
 
 from ..common import write_file
@@ -67,3 +68,15 @@ func test():
     assert outcome.returncode == 1
     assert len(outcome.stdout.decode().splitlines()) == 0
     assert len(outcome.stderr.decode().splitlines()) > 0
+
+
+def test_pretty_printing_stdin_ignores_locale_encoding():
+    outcome = subprocess.run(
+        ["gdparse", "-p", "-"],
+        input='var x = "“שלום”"'.encode("utf-8"),
+        env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+        check=False,
+        capture_output=True,
+    )
+    assert outcome.returncode == 0, outcome.stderr.decode()
+    assert "“שלום”" in outcome.stdout.decode("utf-8")

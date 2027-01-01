@@ -95,6 +95,8 @@ def main():
     )
 
     if files == ["-"]:
+        # Python detects CRLF on stdin by default only on Windows.
+        sys.stdin.reconfigure(encoding="utf-8", newline=None)
         _format_stdin(line_length, spaces_for_indent, safety_checks)
     elif arguments["--check"]:
         _check_files_formatting(
@@ -158,12 +160,14 @@ def _format_stdin(
     line_length: int, spaces_for_indent: Optional[int], safety_checks: bool
 ) -> None:
     code = sys.stdin.read()
+    # Keep CRLF only if the input used it exclusively, same as for files.
+    newline = "\r\n" if sys.stdin.newlines == "\r\n" else "\n"
     success, _, formatted_code = _format_code(
         code, line_length, spaces_for_indent, "STDIN", safety_checks
     )
     if not success:
         sys.exit(1)
-    print(formatted_code, end="")
+    sys.stdout.buffer.write(formatted_code.replace("\n", newline).encode("utf-8"))
 
 
 # pylint: disable-next=too-many-locals

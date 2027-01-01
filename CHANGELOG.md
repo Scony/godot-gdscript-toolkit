@@ -1,5 +1,12 @@
 # Changelog
 
+## [master]
+
+### Changed
+ - Fixed `gdformat -` and `gdparse -` reading stdin using the locale encoding instead of UTF-8, which corrupted non-ASCII characters
+ - Fixed `gdparse -p` and `gdparse -v` printing with the locale encoding instead of UTF-8, which failed on characters it cannot represent
+ - Fixed `gdformat -` not preserving line endings (LF became CRLF on Windows, CRLF became LF elsewhere)
+
 ## [4.8.0] 2026-12-13
 
 ### Added
