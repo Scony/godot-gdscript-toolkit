@@ -1,4 +1,7 @@
+import os
 import subprocess
+
+import pytest
 
 from ..common import write_file
 
@@ -217,3 +220,28 @@ def test_formatting_preserves_crlf_line_endings(tmp_path):
     outcome = subprocess.run(["gdformat", dummy_file], check=False, capture_output=True)
     assert outcome.returncode == 0, outcome.stderr.decode()
     assert dummy_file.read_bytes() == b"pass\r\npass\r\n"
+
+
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
+def test_stdin_formatting_preserves_line_endings(newline):
+    outcome = subprocess.run(
+        ["gdformat", "-"],
+        input=f"pass;pass{newline}".encode(),
+        check=False,
+        capture_output=True,
+    )
+    assert outcome.returncode == 0, outcome.stderr.decode()
+    assert outcome.stdout == f"pass{newline}pass{newline}".encode()
+
+
+def test_stdin_formatting_ignores_locale_encoding():
+    code = 'var x = "é"'
+    outcome = subprocess.run(
+        ["gdformat", "-"],
+        input=code.encode("utf-8"),
+        env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+        check=False,
+        capture_output=True,
+    )
+    assert outcome.returncode == 0, outcome.stderr.decode()
+    assert outcome.stdout.decode("utf-8").rstrip() == code

@@ -28,6 +28,7 @@ from gdtoolkit.common.exceptions import (
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
     arguments = docopt(
         __doc__,
         version="gdparse {}".format(pkg_version("gdtoolkit")),
@@ -37,6 +38,7 @@ def main():
     success = True
 
     if files == ["-"]:
+        sys.stdin.reconfigure(encoding="utf-8", newline=None)
         file_content = sys.stdin.read()
         success = _parse_file_content(file_content, arguments)
     else:
